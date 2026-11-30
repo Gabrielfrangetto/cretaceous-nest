@@ -35,10 +35,10 @@ function gaitOf(b, art) {
   return { speed, swap: on => { img.src = on ? g.src : still; } };
 }
 const sceneW = () => scene.clientWidth || 600;
-// (the dinosaurs drawn as big as the scene is tall: 4 at its first height, 300 px)
+// (the dinosaurs drawn as big as the scene is tall, the camera close: 6 at its first height, 300 px)
 // (measured only while the scene shows: hidden, it has no height)
 const sceneScale = () => (scene.clientHeight || 300) / 300;
-const scenePx = () => 4 * sceneScale();
+const scenePx = () => 6 * sceneScale();
 const findBaby = id => S.hatched.find(b => b.id === id);
 const nameTag = b => b.name + ' ' + SEX[sexOf(b)].sym;
 // how far through its stage it is, from 0 to 1
