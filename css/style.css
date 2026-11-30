@@ -901,14 +901,24 @@ body.guide-room { padding-bottom: 70vh; }
 .scene .decor, .walker .dino-art, .walker .pose > img, .walker .pose > canvas { filter: brightness(calc(1 - .55 * var(--dark, 0))) saturate(calc(1 - .35 * var(--dark, 0))); }
 .sky-time { position: absolute; top: 10px; right: 12px; z-index: 300; margin: 0; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--panel) 80%, transparent); }
 .walker .pose { display: grid; }
-.walker .pose > * { grid-area: 1 / 1; align-self: end; justify-self: center; transition: opacity .9s ease; }
+.walker .pose > :not(.zs) { grid-area: 1 / 1; align-self: end; justify-self: center; transition: opacity .9s ease; }
 .walker .sleep-art { opacity: 0; }
 .walker.asleep.can-sleep .sleep-art { opacity: 1; }
-.walker.asleep.can-sleep .pose > :not(.sleep-art) { opacity: 0; }
-.walker.asleep.can-sleep::after { top: 30%; }
-.walker.asleep::after { content: "z z"; position: absolute; top: -4px; right: -6px; font-size: 13px; font-weight: 800; letter-spacing: 2px; color: #eef2ff; text-shadow: 0 1px 2px #0008; animation: dozing 2.4s ease-in-out infinite; }
-@keyframes dozing { 0%, 100% { opacity: .35; translate: 0 2px; } 50% { opacity: 1; translate: 3px -4px; } }
-@media (prefers-reduced-motion: reduce) { .walker.asleep::after { animation: none; } }
+.walker.asleep.can-sleep .pose > :not(.sleep-art):not(.zs) { opacity: 0; }
+/* asleep: z's rise one after another from its head, drifting up and away as they grow and fade */
+.walker .pose { position: relative; }
+.walker .zs { display: none; position: absolute; width: 0; height: 0; pointer-events: none; z-index: 2; }
+.walker.asleep .zs { display: block; }
+.walker .zs i { position: absolute; left: 0; bottom: 0; font-style: normal; font-weight: 800; color: #eef2ff; text-shadow: 0 1px 3px #000a; opacity: 0; animation: z-rise 3.6s ease-out infinite; }
+.walker .zs i:nth-child(2) { animation-delay: 1.2s; }
+.walker .zs i:nth-child(3) { animation-delay: 2.4s; }
+@keyframes z-rise {
+  0% { opacity: 0; transform: translate(0, 0) scale(.55); }
+  15% { opacity: 1; }
+  70% { opacity: .85; }
+  100% { opacity: 0; transform: translate(calc(var(--dx, 1) * 1.4em), -3.2em) scale(1.25); }
+}
+@media (prefers-reduced-motion: reduce) { .walker .zs i { animation: none; opacity: .8; } .walker .zs i + i { display: none; } }
 
 /* the sanctuary's bills (an air rescue, the hospital) */
 .coins .debt { margin-left: 8px; font-size: 12px; font-weight: 800; color: var(--heart); }

@@ -6,7 +6,7 @@ import { act } from '../actions.js';
 import { expeditionOf, isAway, injuredLeft, isCritical, inHospital, flyingLeft } from '../world.js';
 import { now as gameNow } from '../clock.js';
 import { scarLevels, woundsOf } from '../journey.js';
-import { dressedArt, sleepArt, ITEM_ICONS, adultWalk, sheetFor, face } from '../art.js';
+import { dressedArt, sleepArt, ITEM_ICONS, adultWalk, sheetFor, face, SLEEP_HEAD, AWAKE_HEAD } from '../art.js';
 import { plural, fmt, ageLabel, realSpan, realSpanMins } from '../util.js';
 import { skyAt, sunTimes, sunHours, moonPhase, moonAltitude, placeOf, worldTime, WORLD_DAY } from '../sun.js';
 import { powerText } from './stats.js';
@@ -173,12 +173,15 @@ function syncWalkers() {
     const name = document.createElement('span'); name.className = 'nm'; name.textContent = nameTag(b);
     // (its awake and its sleeping drawing on the same spot, one fading into the other: .pose)
     const pose = document.createElement('span'); pose.className = 'pose'; pose.append(art);
+    // (asleep, z's rise from its head: ui placeZs)
+    const zs = document.createElement('span'); zs.className = 'zs'; zs.setAttribute('aria-hidden', 'true'); zs.innerHTML = '<i>z</i><i>z</i><i>z</i>';
+    pose.append(zs);
     el.append(bubble, pose, name);
     const depth = Math.random();
     el.style.bottom = Math.round((12 + depth * 60) * sceneScale()) + 'px';
     el.style.zIndex = String(200 - Math.round(depth * 100));
     const w = {
-      id: b.id, el, art, bubble, name, hungry: null, gearKey: lookKey(b) + '|' + scenePx().toFixed(2), depth,
+      id: b.id, type: b.type, el, art, bubble, name, zs, hungry: null, gearKey: lookKey(b) + '|' + scenePx().toFixed(2), depth,
       x: Math.random() * (sceneW() - 70), dir: Math.random() < .5 ? 1 : -1,
       speed: 28 + Math.random() * 26, pause: Math.random() * 1.5, walk: 1 + Math.random() * 3, t: Math.random() * 6, hop: 0,
       gait: gaitOf(b, art), walking: false,
@@ -282,6 +285,20 @@ function feed(w) {
   if (next) popText(w, 'say', `${next.stage.id === 'adult' ? 'Grown up' : 'A juvenile'} in ${realSpan(grownIn(b, next.mealsLeft, gameNow()))}`);
 }
 
+// the z's at its head: on its sleeping drawing when it has one showing, else on its awake one, the side
+// it faces, as big as it is drawn
+function placeZs(w) {
+  const sleeping = w.sleepImg && w.el.classList.contains('can-sleep');
+  const img = sleeping ? w.sleepImg : w.art, pose = w.zs.parentElement;
+  const r = img.getBoundingClientRect(), p = pose.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const [fx, fy] = sleeping ? (SLEEP_HEAD[w.type] || AWAKE_HEAD) : AWAKE_HEAD;
+  const x = r.left - p.left + r.width * (w.dir < 0 ? 1 - fx : fx), y = r.top - p.top + r.height * fy;
+  w.zs.style.left = x.toFixed(1) + 'px'; w.zs.style.top = y.toFixed(1) + 'px';
+  w.zs.style.setProperty('--dx', w.dir < 0 ? '-1' : '1');
+  w.zs.style.fontSize = Math.max(12, Math.min(30, r.height * 0.09)).toFixed(1) + 'px';
+}
+
 // ---------- walking ----------
 let raf = null, lastT = 0;
 function step(t) {
@@ -291,7 +308,9 @@ function step(t) {
   for (const w of walkers.values()) {
     const maxX = sw - (w.el.offsetWidth || 70) - 4;
     let moving = false;
-    if (w.asleep) { /* (lying still) */ }
+    // (never past the scene's edge, even lying still where it was put before its size was known)
+    if (w.x > maxX) w.x = Math.max(4, maxX);
+    if (w.asleep) { if (!(w.zTick = ((w.zTick || 0) + 1) % 20)) placeZs(w); }
     else if (w.pause > 0) w.pause -= dt;
     else {
       moving = true;
