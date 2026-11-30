@@ -35,6 +35,9 @@ function gaitOf(b, art) {
   return { speed, swap: on => { img.src = on ? g.src : still; } };
 }
 const sceneW = () => scene.clientWidth || 600;
+// (the dinosaurs drawn as big as the scene is tall: 4 at its first height, 300 px)
+const sceneScale = () => (scene.clientHeight || 300) / 300;
+const scenePx = () => 4 * sceneScale();
 const findBaby = id => S.hatched.find(b => b.id === id);
 const nameTag = b => b.name + ' ' + SEX[sexOf(b)].sym;
 // how far through its stage it is, from 0 to 1
@@ -147,7 +150,7 @@ function syncWalkers() {
       // redraw when the baby grows, or puts on or takes off equipment
       const key = lookKey(b);
       if (have.gearKey !== key) {
-        const art = dressedArt(b.type, 4, sexOf(b), wornGear(b), b.outfit, stageOf(b).id, b.scars, b.scarBy, woundsOf(S, b, gameNow()), b.sewn, b.id, b.blind);
+        const art = dressedArt(b.type, scenePx(), sexOf(b), wornGear(b), b.outfit, stageOf(b).id, b.scars, b.scarBy, woundsOf(S, b, gameNow()), b.sewn, b.id, b.blind);
         art.style.transform = have.art.style.transform; have.faced = null;
         have.art.replaceWith(art);
         have.art = art;
@@ -163,13 +166,13 @@ function syncWalkers() {
     const bubble = document.createElement('span');
     bubble.className = 'bubble'; bubble.hidden = true;
     bubble.innerHTML = ITEM_ICONS[CAPSULE.item] + '<span>Needs a capsule</span>';
-    const art = dressedArt(b.type, 4, sexOf(b), wornGear(b), b.outfit, stageOf(b).id, b.scars, b.scarBy, woundsOf(S, b, gameNow()), b.sewn, b.id, b.blind);
+    const art = dressedArt(b.type, scenePx(), sexOf(b), wornGear(b), b.outfit, stageOf(b).id, b.scars, b.scarBy, woundsOf(S, b, gameNow()), b.sewn, b.id, b.blind);
     const name = document.createElement('span'); name.className = 'nm'; name.textContent = nameTag(b);
     // (its awake and its sleeping drawing on the same spot, one fading into the other: .pose)
     const pose = document.createElement('span'); pose.className = 'pose'; pose.append(art);
     el.append(bubble, pose, name);
     const depth = Math.random();
-    el.style.bottom = Math.round(12 + depth * 60) + 'px';
+    el.style.bottom = Math.round((12 + depth * 60) * sceneScale()) + 'px';
     el.style.zIndex = String(200 - Math.round(depth * 100));
     const w = {
       id: b.id, el, art, bubble, name, hungry: null, gearKey: lookKey(b),
@@ -191,7 +194,7 @@ function syncWalkers() {
 
 // its sleeping drawing, when its kind has one at its stage (SLEEP_SPRITES): asleep, it fades into it
 function setSleepArt(w, b) {
-  const img = sleepArt(b.type, 4, sexOf(b), stageOf(b).id, b.outfit, b.scars, b.scarBy, woundsOf(S, b, gameNow()), b.sewn, b.id);
+  const img = sleepArt(b.type, scenePx(), sexOf(b), stageOf(b).id, b.outfit, b.scars, b.scarBy, woundsOf(S, b, gameNow()), b.sewn, b.id);
   if (w.sleepImg) w.sleepImg.remove();
   w.sleepImg = img;
   if (img) { w.art.after(img); w.faced = null; }
