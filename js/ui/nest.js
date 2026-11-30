@@ -335,9 +335,18 @@ export function initNest() {
   setInterval(checkHunger, 1000);
   // (ones landing, or out of the hospital, join the others)
   setInterval(() => { if (currentTab() === 'nest') syncWalkers(); }, 5000);
-  // (the window resized: the scene with it, and the dinosaurs drawn again to its new size)
-  let resizing = null;
-  addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (sceneVisible()) renderBabies(); }, 250); });
+  // (the scene changed size, the window resized or the game shown after loading behind the sign-in
+  // screen with no size at all: the dinosaurs drawn again to its size straight away)
+  let resizing = null, lastH = 0;
+  const resized = () => {
+    const h = scene.clientHeight;
+    if (!h || h === lastH) return;
+    const first = !lastH; lastH = h;
+    clearTimeout(resizing);
+    resizing = setTimeout(() => { if (sceneVisible()) renderBabies(); }, first ? 0 : 150);
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(resized).observe(scene);
+  else addEventListener('resize', resized);
   onTabChange(name => {
     if (name === 'nest') {
       updateSky();
