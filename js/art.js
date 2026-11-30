@@ -1463,9 +1463,22 @@ function tick(now) {
   if (ticking) requestAnimationFrame(tick);
 }
 const SHARP = 1;
+// A sheet kept decoded for good (an ImageBitmap): a big sheet drawn from as an <img> can be dropped from
+// memory by the browser while unused and decoded again the next time, a hitch each time a walker sets
+// off; returns what to draw from, the bitmap once it is ready
+export function warmSheet(sheet) {
+  const img = imageOf(sheetImages, sheet.sheet, asset(sheet.sheet));
+  if (!img.bitmapping && typeof createImageBitmap === 'function') {
+    img.bitmapping = true;
+    const make = () => createImageBitmap(img).then(b => { img.bitmap = b; }).catch(() => {});
+    if (img.complete && img.naturalWidth) make(); else img.addEventListener('load', make, { once: true });
+  }
+  return img.bitmap || img;
+}
 export function drawFrame(cv, frame) {
   const s = cv.sheet, img = imageOf(sheetImages, s.sheet, asset(s.sheet));
   if (!img.complete || !img.naturalWidth) return;
+  const src = warmSheet(s);
   const ctx = cv.getContext('2d');
   const k = cv.sharp || SHARP;
   ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -1476,7 +1489,7 @@ export function drawFrame(cv, frame) {
   const waiting = hi && !(hi.complete && hi.naturalWidth);
   if (hi && !waiting) ctx.drawImage(hi, 0, 0, s.w, s.h);
   else {
-    ctx.drawImage(img, (frame % s.cols) * s.w, Math.floor(frame / s.cols) * s.h, s.w, s.h, 0, 0, s.w, s.h);
+    ctx.drawImage(src, (frame % s.cols) * s.w, Math.floor(frame / s.cols) * s.h, s.w, s.h, 0, 0, s.w, s.h);
   }
   // (each scar made once on the first frame, from the skin under it there, then laid bent as that skin
   // has moved: by its own keys if it has them, else point by point as the drawing moves)

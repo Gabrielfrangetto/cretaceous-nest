@@ -6,7 +6,7 @@ import { act } from '../actions.js';
 import { expeditionOf, isAway, injuredLeft, isCritical, inHospital, flyingLeft } from '../world.js';
 import { now as gameNow } from '../clock.js';
 import { scarLevels, woundsOf } from '../journey.js';
-import { dressedArt, sleepArt, ITEM_ICONS, adultWalk, sheetFor, face, SLEEP_HEAD, AWAKE_HEAD } from '../art.js';
+import { dressedArt, sleepArt, ITEM_ICONS, adultWalk, sheetFor, face, SLEEP_HEAD, AWAKE_HEAD, warmSheet } from '../art.js';
 import { plural, fmt, ageLabel, realSpan, realSpanMins } from '../util.js';
 import { skyAt, sunTimes, sunHours, moonPhase, moonAltitude, placeOf, worldTime, WORLD_DAY } from '../sun.js';
 import { powerText } from './stats.js';
@@ -26,6 +26,8 @@ function gaitOf(b, art) {
   if (img.tagName === 'CANVAS') {
     const walk = sheetFor(g.src), idle = img.sheet;
     if (!walk || !idle) return null;
+    // (its walk loaded and decoded now, not the moment it sets off)
+    warmSheet(walk);
     // (its steps measured: each frame shown as long as it lasts, and the body moved on, frame by frame,
     // as far as the foot on the ground goes back, scaled to how big it is drawn)
     const steps = g.advance && { advance: g.advance.map(d => d * tall / walk.h), ms: g.ms, frames: g.frames, show: k => { img.hold = k; } };
