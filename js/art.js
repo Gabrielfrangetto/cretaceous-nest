@@ -557,9 +557,9 @@ function artSize(type, sex, stage, look) {
 // and sex, as drawn so far
 // where the head is in each sleeping drawing (as shares of its width and height: the top of the head,
 // near the snout), for the z's to rise from; an awake one's is near the top of its picture's right end
-export const SLEEP_HEAD = { coelo: [0.92, 0.34], bary: [0.9, 0.58] };
+export const SLEEP_HEAD = { coelo: [0.92, 0.34], bary: [0.9, 0.58], dilo: [0.9, 0.48] };
 export const AWAKE_HEAD = [0.9, 0.05];
-export const SLEEP_SPRITES = { coelo: { adult: { m: asset('sprites/adult/coelo-m-sleep.webp') } }, bary: { adult: { m: asset('sprites/adult/bary-m-sleep.webp') } } };
+export const SLEEP_SPRITES = { coelo: { adult: { m: asset('sprites/adult/coelo-m-sleep.webp') } }, bary: { adult: { m: asset('sprites/adult/bary-m-sleep.webp') } }, dilo: { adult: { m: asset('sprites/adult/dilo-m-sleep.webp') } } };
 // (its scars on it too, where placed on this drawing in the anchors tool, stage 'adult-sleep': a part
 // placed with flip shows its other side here, as a head turned back over the shoulder does; a part not
 // placed is out of sight)
