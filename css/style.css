@@ -1077,6 +1077,10 @@ nav.tabs .tab { font-family: var(--body); font-weight: 700; font-size: 14px; gap
   .wrap > .you-panel { padding: 14px 12px; }
   .site-footer { max-width: 1600px; padding-left: calc(16px + 200px + 20px); }
 }
+/* the game uses the whole width of a wide window, the You column close to its left edge */
+@media (min-width: 1200px) {
+  #game.wrap { max-width: none; padding-inline: 12px; column-gap: 16px; }
+}
 
 /* the sections in the top bar, on the same line as the coins */
 .topbar { backdrop-filter: none; background: var(--bg); padding-block: 0; min-height: 56px; }
