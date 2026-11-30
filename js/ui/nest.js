@@ -319,9 +319,14 @@ function step(t) {
       const st = w.gait && w.gait.steps;
       if (st) {
         if (!w.walking) w.phase = 0;
-        const from = Math.floor(w.phase);
-        w.phase += dt * 1000 / st.ms;
-        for (let k = from; k < Math.floor(w.phase); k++) w.x += w.dir * st.advance[k % st.frames];
+        // (moved on smoothly through each frame by that frame's step, so it glides instead of hopping)
+        let left = dt * 1000 / st.ms;
+        while (left > 0) {
+          const k = Math.floor(w.phase), part = Math.min(left, k + 1 - w.phase);
+          w.x += w.dir * st.advance[k % st.frames] * part;
+          w.phase += part; left -= part;
+          if (part <= 0) w.phase = k + 1;
+        }
       } else w.x += w.dir * w.speed * (w.hungry && !w.gait ? 0.45 : 1) * dt;
       w.walk -= dt; w.t += dt * 12;
       if (w.x < 4) { w.x = 4; w.dir = 1; }
