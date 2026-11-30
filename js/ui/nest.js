@@ -36,6 +36,7 @@ function gaitOf(b, art) {
 }
 const sceneW = () => scene.clientWidth || 600;
 // (the dinosaurs drawn as big as the scene is tall: 4 at its first height, 300 px)
+// (measured only while the scene shows: hidden, it has no height)
 const sceneScale = () => (scene.clientHeight || 300) / 300;
 const scenePx = () => 4 * sceneScale();
 const findBaby = id => S.hatched.find(b => b.id === id);
@@ -148,8 +149,10 @@ function syncWalkers() {
     if (have) {
       have.name.textContent = nameTag(b);
       // redraw when the baby grows, or puts on or takes off equipment
-      const key = lookKey(b);
+      // (or when the scene changed size: drawn again as big as it is now, and set at its depth in it)
+      const key = lookKey(b) + '|' + scenePx().toFixed(2);
       if (have.gearKey !== key) {
+        have.el.style.bottom = Math.round((12 + have.depth * 60) * sceneScale()) + 'px';
         const art = dressedArt(b.type, scenePx(), sexOf(b), wornGear(b), b.outfit, stageOf(b).id, b.scars, b.scarBy, woundsOf(S, b, gameNow()), b.sewn, b.id, b.blind);
         art.style.transform = have.art.style.transform; have.faced = null;
         have.art.replaceWith(art);
@@ -175,7 +178,7 @@ function syncWalkers() {
     el.style.bottom = Math.round((12 + depth * 60) * sceneScale()) + 'px';
     el.style.zIndex = String(200 - Math.round(depth * 100));
     const w = {
-      id: b.id, el, art, bubble, name, hungry: null, gearKey: lookKey(b),
+      id: b.id, el, art, bubble, name, hungry: null, gearKey: lookKey(b) + '|' + scenePx().toFixed(2), depth,
       x: Math.random() * (sceneW() - 70), dir: Math.random() < .5 ? 1 : -1,
       speed: 28 + Math.random() * 26, pause: Math.random() * 1.5, walk: 1 + Math.random() * 3, t: Math.random() * 6, hop: 0,
       gait: gaitOf(b, art), walking: false,
@@ -332,6 +335,9 @@ export function initNest() {
   setInterval(checkHunger, 1000);
   // (ones landing, or out of the hospital, join the others)
   setInterval(() => { if (currentTab() === 'nest') syncWalkers(); }, 5000);
+  // (the window resized: the scene with it, and the dinosaurs drawn again to its new size)
+  let resizing = null;
+  addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (sceneVisible()) renderBabies(); }, 250); });
   onTabChange(name => {
     if (name === 'nest') {
       updateSky();
