@@ -148,6 +148,7 @@ SPRITES.raptor = { f: asset('sprites/raptor-f.webp'), m: asset('sprites/raptor-f
 SPRITES.psitta = { f: asset('sprites/psitta-f.webp'), m: asset('sprites/psitta-f.webp') };
 SPRITES.coelo = { f: asset('sprites/coelo-f.webp'), m: asset('sprites/coelo-f.webp') };
 SPRITES.proto = { f: asset('sprites/proto-f.webp'), m: asset('sprites/proto-f.webp') };
+SPRITES.hypsi = { f: asset('sprites/hypsi-f.webp'), m: asset('sprites/hypsi-f.webp') };
 // how tall a profile baby is drawn against the others (its long tail makes it twice as wide)
 const BABY_SCALE = { dilo: 0.8, rex: 0.8, raptor: 0.8 };
 
@@ -168,7 +169,7 @@ export const sheetFor = src => (src && SHEETS[src.slice(asset('').length)]) || n
 // head, in metres; HEIGHT_REF metres drawn at the usual size), so a Tyrannosaurus towers over a
 // Velociraptor as it did. Animated sprites (.webp) play their idle on their own. (A Velociraptor male
 // a little smaller than the female, as in hawks.)
-const ADULT_HEIGHT = { raptor: { m: 0.62, f: 0.66 }, dilo: { m: 1.8, f: 1.85 }, rex: { m: 3.7, f: 3.85 }, psitta: { m: 0.65, f: 0.68 }, coelo: { m: 1, f: 1.04 }, proto: { m: 0.8, f: 0.82 }, allo: { m: 2.6, f: 2.7 }, bary: { m: 2.4, f: 2.2 } };
+const ADULT_HEIGHT = { raptor: { m: 0.62, f: 0.66 }, dilo: { m: 1.8, f: 1.85 }, rex: { m: 3.7, f: 3.85 }, psitta: { m: 0.65, f: 0.68 }, coelo: { m: 1, f: 1.04 }, proto: { m: 0.8, f: 0.82 }, allo: { m: 2.6, f: 2.7 }, bary: { m: 2.4, f: 2.2 }, hypsi: { m: 0.75, f: 0.75 } };
 // how tall an animal stands at its stage, in metres (a young one as its weight allows: MASS.stage), or
 // 0 when not known
 export const heightOf = (type, sex, stage = 'adult') => {

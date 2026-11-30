@@ -2,7 +2,7 @@
 # black background (docs/ART.md): the pair gives the exact soft edge (the matte as scripts/redraw.py
 # makes it), cropped to the animal, saved as its drawing (sprites/hires/) and as a still sprite 480 px
 # tall for scripts/idle.py to animate.
-# Usage: python3 scripts/newsprite.py white.jpg black.jpg adult/bary-m
+# Usage: python3 scripts/newsprite.py white.jpg black.jpg adult/bary-m   (black.jpg as - : cut from the white alone)
 # then python3 scripts/idle.py adult/bary-m, python3 scripts/sheets.py, node scripts/version.js,
 # node --test; and the sprite named in js/art.js (ADULT_SPRITES or JUVENILE_SPRITES)
 import sys
@@ -12,12 +12,24 @@ from scipy import ndimage
 
 white, black, name = sys.argv[1:4]
 W = np.asarray(Image.open(white).convert('RGB')).astype(np.float32)
-B = np.asarray(Image.open(black).convert('RGB')).astype(np.float32)
-if W.shape != B.shape:
-    sys.exit('the white and the black image are not the same size')
-
-# the matte: on white W = a*c + (1-a)*255, on black B = a*c
-a = np.clip(1 - (W - B).mean(2) / 255, 0, 1)
+if black == '-':
+    # (no black one, or one redrawn rather than edited: cut from the white alone, the background the
+    # near-white reaching in from the edges, its rim as much the figure as it is darker than white;
+    # the drawing's dark outline makes the edge)
+    pale = W.min(2) > 225
+    lab, _ = ndimage.label(pale)
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    back = np.isin(lab, list(edge))
+    a = np.where(back, 0.0, 1.0)
+    rim = back & ndimage.binary_dilation(~back, iterations=2)
+    a[rim] = np.clip((255 - W[rim].min(1)) / 60, 0, 1)
+    B = np.clip(W - 255 * (1 - a[..., None]), 0, 255)
+else:
+    B = np.asarray(Image.open(black).convert('RGB')).astype(np.float32)
+    if W.shape != B.shape:
+        sys.exit('the white and the black image are not the same size')
+    # the matte: on white W = a*c + (1-a)*255, on black B = a*c
+    a = np.clip(1 - (W - B).mean(2) / 255, 0, 1)
 a = np.where(a < 0.03, 0, a)
 body = a > 0.5
 # (a hole in the body that is real background stays clear; specks of noise inside the body are filled)
