@@ -555,7 +555,7 @@ function artSize(type, sex, stage, look) {
 // Asleep: a drawing of its own, lying curled up as small theropods slept (Mei long), drawn on a frame as tall
 // as its awake one and at the same scale, so one fades into the other where it stands; by species, stage
 // and sex, as drawn so far
-export const SLEEP_SPRITES = { coelo: { adult: { m: asset('sprites/adult/coelo-m-sleep.webp') } } };
+export const SLEEP_SPRITES = { coelo: { adult: { m: asset('sprites/adult/coelo-m-sleep.webp') } }, bary: { adult: { m: asset('sprites/adult/bary-m-sleep.webp') } } };
 // (its scars on it too, where placed on this drawing in the anchors tool, stage 'adult-sleep': a part
 // placed with flip shows its other side here, as a head turned back over the shoulder does; a part not
 // placed is out of sight)

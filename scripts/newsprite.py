@@ -33,6 +33,9 @@ lab, n = ndimage.label(a > 0.03)
 if n > 1:
     sizes = ndimage.sum(np.ones_like(a), lab, range(1, n + 1))
     a = np.where(np.isin(lab, 1 + np.where(sizes >= 200)[0]), a, 0)
+# (a faint haze over the background, where the two sheets' backgrounds aren't quite pure, cleared away
+# from the animal's own soft edge)
+a = np.where(ndimage.binary_dilation(a > 0.5, iterations=6), a, 0)
 c = np.where(a[..., None] > 0.97, W, B / np.maximum(a[..., None], 1e-3))
 img = np.dstack([np.clip(c, 0, 255), a * 255]).astype(np.uint8)
 
