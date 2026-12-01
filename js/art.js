@@ -149,8 +149,9 @@ SPRITES.psitta = { f: asset('sprites/psitta-f.webp'), m: asset('sprites/psitta-f
 SPRITES.coelo = { f: asset('sprites/coelo-f.webp'), m: asset('sprites/coelo-f.webp') };
 SPRITES.proto = { f: asset('sprites/proto-f.webp'), m: asset('sprites/proto-f.webp') };
 SPRITES.hypsi = { f: asset('sprites/hypsi-f.webp'), m: asset('sprites/hypsi-f.webp') };
+SPRITES.allo = { f: asset('sprites/allo.webp'), m: asset('sprites/allo.webp') };
 // how tall a profile baby is drawn against the others (its long tail makes it twice as wide)
-const BABY_SCALE = { dilo: 0.8, rex: 0.8, raptor: 0.8 };
+const BABY_SCALE = { dilo: 0.8, rex: 0.8, raptor: 0.8, allo: 0.8 };
 
 // adult sprites drawn so far, by species and sex (sprites/adult/); equipment is fitted to these.
 // (A new or changed animated .webp needs its sheet made: python3 scripts/sheets.py)
