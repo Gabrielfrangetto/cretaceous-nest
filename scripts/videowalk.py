@@ -74,6 +74,8 @@ def head(m, band):
 
 ib = 0.19 * (iys.max() - iys.min())
 s = head(I[..., 3] > 128, ib) / np.median([head(k[..., 3] > 128, ib / s) for k in K])
+# (never so big that, feet on the ground, its head in its highest frame passes the canvas's top)
+s = min(s, (iys.max() - 6) / max(np.array(bots) - np.array(tops)))
 tx, ty = ixs.max() - np.median(tips) * s, iys.max() - max(bots) * s
 
 
