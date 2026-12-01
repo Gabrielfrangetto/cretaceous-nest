@@ -1,6 +1,6 @@
 # A walk cycle from a generated video of the animal walking in place on flat green (docs/ART.md): the
 # stretch of frames that closes on itself best (a loop) found, keyed (the green out of its soft edge),
-# fitted onto the idle's canvas by one scale and offset for all (as tall as the idle, snout and ground
+# fitted onto the idle's canvas by one scale and offset for all (its head as big as the idle's, snout and ground
 # where the idle's are; a tail too long for the canvas drawn in behind the hips), toned to the idle, and written as sprites/<name>-walk.webp, every frame at
 # 50 ms (three refreshes of a 60 Hz screen). Prints its frames and the even step the body moves on by
 # each frame (the video walks in place at an even pace), for js/art.js ADULT_WALKS.
@@ -61,6 +61,19 @@ for k in K:
     ys, xs = np.nonzero(k[..., 3] > 128)
     tops.append(ys.min()); bots.append(ys.max()); tips.append(xs.max())
 s = (iys.max() - iys.min()) / np.median(np.array(bots) - np.array(tops))
+# (then by the head, which a stride doesn't change: walking, with its legs bent, an animal stands lower
+# than the idle does, so by its height it would come out bigger and its head pass the canvas's top. The
+# head's length, snout to the back of the crest, in a band down from the top of the head)
+
+
+def head(m, band):
+    ys, xs = np.nonzero(m)
+    b = m[ys.min():ys.min() + int(band)]
+    return xs.max() - np.nonzero(b.any(0))[0][0]
+
+
+ib = 0.19 * (iys.max() - iys.min())
+s = head(I[..., 3] > 128, ib) / np.median([head(k[..., 3] > 128, ib / s) for k in K])
 tx, ty = ixs.max() - np.median(tips) * s, iys.max() - max(bots) * s
 
 
