@@ -2,6 +2,38 @@
 // guessed from its outline, until set in tools/anchors.html: { part: { x, y, w, r } }, and noScar: its
 // horn, beak and claws, where no scar goes (circles [x, y, r], as painted in the tool)
 export const SCAR_GUESS = {
+ "sprites/adult/allo-f.webp": {
+  "head": {
+   "x": 0.895,
+   "y": 0.201,
+   "w": 0.074,
+   "r": 0
+  },
+  "neck": {
+   "x": 0.815,
+   "y": 0.141,
+   "w": 0.081,
+   "r": 0
+  },
+  "body": {
+   "x": 0.631,
+   "y": 0.338,
+   "w": 0.133,
+   "r": 0
+  },
+  "legs": {
+   "x": 0.548,
+   "y": 0.542,
+   "w": 0.118,
+   "r": 0
+  },
+  "tail": {
+   "x": 0.222,
+   "y": 0.293,
+   "w": 0.061,
+   "r": 10
+  }
+ },
  "sprites/adult/allo-m.webp": {
   "head": {
    "x": 0.898,
