@@ -5,7 +5,7 @@
 # 50 ms (three refreshes of a 60 Hz screen). Prints its frames and the even step the body moves on by
 # each frame (the video walks in place at an even pace), for js/art.js ADULT_WALKS.
 # Usage: python3 scripts/videowalk.py walk.mp4 adult/dilo-f   (needs opencv, numpy, Pillow, scipy)
-# then python3 scripts/sheets.py, node scripts/version.js, node --test
+# then python3 scripts/defringe-walk.py adult/dilo-f, python3 scripts/sheets.py, node scripts/version.js, node --test
 import sys
 import cv2
 import numpy as np
