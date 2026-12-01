@@ -6,7 +6,7 @@ import { act } from '../actions.js';
 import { expeditionOf, isAway, injuredLeft, isCritical, inHospital, flyingLeft } from '../world.js';
 import { now as gameNow } from '../clock.js';
 import { scarLevels, woundsOf } from '../journey.js';
-import { dressedArt, sleepArt, ITEM_ICONS, adultWalk, sheetFor, face, SLEEP_HEAD, AWAKE_HEAD, warmSheet } from '../art.js';
+import { dressedArt, sleepArt, ITEM_ICONS, adultWalk, sheetFor, face, SLEEP_HEAD, AWAKE_HEAD, warmSheet, drawFrame } from '../art.js';
 import { plural, fmt, ageLabel, realSpan, realSpanMins } from '../util.js';
 import { skyAt, sunTimes, sunHours, moonPhase, moonAltitude, placeOf, worldTime, WORLD_DAY } from '../sun.js';
 import { powerText } from './stats.js';
@@ -30,7 +30,9 @@ function gaitOf(b, art) {
     warmSheet(walk);
     // (its steps measured: each frame shown as long as it lasts, and the body moved on, frame by frame,
     // as far as the foot on the ground goes back, scaled to how big it is drawn)
-    const steps = g.advance && { advance: g.advance.map(d => d * tall / walk.h), ms: g.ms, frames: g.frames, show: k => { img.hold = k; } };
+    // (the frame drawn there and then, in the same moment the body moves on, not on the drawing loop's
+    // next turn, whose order against this one changes, e.g. after the tab is left and opened again)
+    const steps = g.advance && { advance: g.advance.map(d => d * tall / walk.h), ms: g.ms, frames: g.frames, show: k => { img.hold = k; if (img.drawn !== k || img.dirty) drawFrame(img, k); } };
     return { speed, steps, swap: on => { img.sheet = on ? walk : idle; img.hold = null; img.dirty = true; } };
   }
   const still = img.src;
