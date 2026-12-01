@@ -1,7 +1,7 @@
 # A walk cycle from a generated video of the animal walking in place on flat green (docs/ART.md): the
 # stretch of frames that closes on itself best (a loop) found, keyed (the green out of its soft edge),
 # fitted onto the idle's canvas by one scale and offset for all (as tall as the idle, snout and ground
-# where the idle's are), toned to the idle, and written as sprites/<name>-walk.webp, every frame at
+# where the idle's are; a tail too long for the canvas drawn in behind the hips), toned to the idle, and written as sprites/<name>-walk.webp, every frame at
 # 50 ms (three refreshes of a 60 Hz screen). Prints its frames and the even step the body moves on by
 # each frame (the video walks in place at an even pace), for js/art.js ADULT_WALKS.
 # Usage: python3 scripts/videowalk.py walk.mp4 adult/dilo-f   (needs opencv, numpy, Pillow, scipy)
@@ -74,8 +74,26 @@ def upm(r):
     return np.clip(r, 0, 255)
 
 
-M = np.float32([[s, 0, tx], [0, s, ty]])
-P = [upm(cv2.warpAffine(pm(k), M, (W, H), flags=cv2.INTER_AREA, borderValue=0)) for k in K]
+# (laid on a canvas with room to its left: a tail longer, for its height, than the idle's would pass the
+# idle's left edge; then only the part behind the hips is drawn in, evenly, until it fits, so the body
+# stays as big as the idle's and the walk starts without a change of size)
+E = W
+M = np.float32([[s, 0, tx + E], [0, s, ty]])
+P = [upm(cv2.warpAffine(pm(k), M, (W + E, H), flags=cv2.INTER_AREA, borderValue=0)) for k in K]
+left = min(int(np.nonzero((p[..., 3] > 20).any(0))[0][0]) for p in P)
+xs_idle = np.nonzero((I[..., 3] > 128).any(0))[0]
+hip = E + xs_idle[0] + 0.45 * (xs_idle[-1] - xs_idle[0])
+want = E + 2
+if left < want:
+    X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
+    # (canvas x of the idle's frame back to the wide one: unchanged past the hips, behind them stretched
+    # back out so the tail's end comes from where it lies)
+    xc = X + E
+    src = np.where(xc >= hip, xc, hip - (hip - xc) * (hip - left) / (hip - want)).astype(np.float32)
+    P = [upm(cv2.remap(pm(p), src, Y, cv2.INTER_LINEAR, borderValue=0)) for p in P]
+    print(f'tail drawn in behind the hips to {(hip - want) / (hip - left):.3f} of its length')
+else:
+    P = [p[:, E:] for p in P]
 
 
 def upper(a):
