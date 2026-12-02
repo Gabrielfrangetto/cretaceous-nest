@@ -6,7 +6,7 @@ import { act } from '../actions.js';
 import { expeditionOf, isAway, injuredLeft, isCritical, inHospital, flyingLeft } from '../world.js';
 import { now as gameNow } from '../clock.js';
 import { scarLevels, woundsOf } from '../journey.js';
-import { dressedArt, sleepArt, ITEM_ICONS, adultWalk, sheetFor, face, SLEEP_HEAD, AWAKE_HEAD, warmSheet, drawFrame } from '../art.js';
+import { dressedArt, sleepArt, ITEM_ICONS, face, SLEEP_HEAD, AWAKE_HEAD } from '../art.js';
 import { plural, fmt, ageLabel, realSpan, realSpanMins } from '../util.js';
 import { skyAt, sunTimes, sunHours, moonPhase, moonAltitude, placeOf, worldTime, WORLD_DAY } from '../sun.js';
 import { powerText } from './stats.js';
@@ -15,29 +15,7 @@ import { currentTab, onTabChange } from './tabs.js';
 
 const scene = document.getElementById('scene');
 const walkers = new Map();
-// An adult with a walk cycle of its own (and no outfit over it) walks with it, at the pace its feet carry
-// it: { speed in px/s, swap(walking): to its walk and back }, or null
-function gaitOf(b, art) {
-  const g = stageOf(b).id === 'adult' && !b.outfit ? adultWalk(b.type, sexOf(b)) : null;
-  const img = art.tagName === 'IMG' || art.tagName === 'CANVAS' ? art : art.querySelector('.dino-base');
-  if (!g || !img) return null;
-  const tall = parseFloat(img.style.height) || 70, speed = g.step * tall / (g.frames / 2 * g.ms / 1000);
-  // (drawn from its sheets, with its scars and equipment: the walk's sheet while it walks)
-  if (img.tagName === 'CANVAS') {
-    const walk = sheetFor(g.src), idle = img.sheet;
-    if (!walk || !idle) return null;
-    // (its walk loaded and decoded now, not the moment it sets off)
-    warmSheet(walk);
-    // (its steps measured: each frame shown as long as it lasts, and the body moved on, frame by frame,
-    // as far as the foot on the ground goes back, scaled to how big it is drawn)
-    // (the frame drawn there and then, in the same moment the body moves on, not on the drawing loop's
-    // next turn, whose order against this one changes, e.g. after the tab is left and opened again)
-    const steps = g.advance && { advance: g.advance.map(d => d * tall / walk.h), ms: g.ms, frames: g.frames, show: k => { img.hold = k; if (img.drawn !== k || img.dirty) drawFrame(img, k); } };
-    return { speed, steps, swap: on => { img.sheet = on ? walk : idle; img.hold = null; img.dirty = true; } };
-  }
-  const still = img.src;
-  return { speed, swap: on => { img.src = on ? g.src : still; } };
-}
+// (every one gets about by hopping along: its standing drawing, bouncing as it goes)
 const sceneW = () => scene.clientWidth || 600;
 // (the dinosaurs drawn as big as the scene is tall, the camera close: 6 at its first height, 300 px)
 // (measured only while the scene shows: hidden, it has no height)
@@ -163,8 +141,6 @@ function syncWalkers() {
         have.art = art;
         setSleepArt(have, b);
         have.gearKey = key;
-        have.gait = gaitOf(b, art); have.walking = false;
-        if (have.gait) have.speed = have.gait.speed;
       }
       continue;
     }
@@ -188,9 +164,7 @@ function syncWalkers() {
       id: b.id, type: b.type, el, art, bubble, name, zs, hungry: null, gearKey: lookKey(b) + '|' + scenePx().toFixed(2), depth,
       x: Math.random() * (sceneW() - 70), dir: Math.random() < .5 ? 1 : -1,
       speed: 28 + Math.random() * 26, pause: Math.random() * 1.5, walk: 1 + Math.random() * 3, t: Math.random() * 6, hop: 0,
-      gait: gaitOf(b, art), walking: false,
     };
-    if (w.gait) w.speed = w.gait.speed;
     setSleepArt(w, b);
     el.addEventListener('click', () => feed(w));
     scene.appendChild(el);
@@ -318,26 +292,14 @@ function step(t) {
     else if (w.pause > 0) w.pause -= dt;
     else {
       moving = true;
-      // (one walking with its own feet keeps their pace, hungry or not; one whose steps are measured
-      // moves on as its foot on the ground goes back, frame by frame)
-      const st = w.gait && w.gait.steps;
-      if (st) {
-        if (!w.walking) w.phase = 0;
-        // (moved on only as the frame changes, by that frame's step: in between, the drawing is still and
-        // so is the body, or the foot on the ground would slide forward and snap back each frame)
-        const from = Math.floor(w.phase);
-        w.phase += dt * 1000 / st.ms;
-        for (let k = from; k < Math.floor(w.phase); k++) w.x += w.dir * st.advance[k % st.frames];
-      } else w.x += w.dir * w.speed * (w.hungry && !w.gait ? 0.45 : 1) * dt;
+      w.x += w.dir * w.speed * (w.hungry ? 0.45 : 1) * dt;
       w.walk -= dt; w.t += dt * 12;
       if (w.x < 4) { w.x = 4; w.dir = 1; }
       if (w.x > maxX) { w.x = maxX; w.dir = -1; }
       if (w.walk <= 0) { w.pause = 0.6 + Math.random() * 2.4; w.walk = 1.5 + Math.random() * 4; if (Math.random() < .45) w.dir *= -1; }
     }
-    // its own walk when it has one (its body already bobs in it), a little bounce otherwise
-    if (w.gait && moving !== w.walking) { w.walking = moving; w.gait.swap(moving); }
-    if (w.walking && w.gait.steps) w.gait.steps.show(Math.floor(w.phase) % w.gait.steps.frames);
-    let lift = moving && !w.gait ? Math.abs(Math.sin(w.t)) * 3 : 0;
+    // (a little bounce as it goes)
+    let lift = moving ? Math.abs(Math.sin(w.t)) * 3 : 0;
     if (w.hop > 0) { w.hop -= dt; lift += Math.sin(Math.PI * (1 - Math.max(0, w.hop) / 0.45)) * 16; }
     w.el.style.transform = `translate(${w.x.toFixed(1)}px, ${(-lift).toFixed(1)}px)`;
     if (w.dir !== w.faced) { w.faced = w.dir; face(w.art, w.dir); if (w.sleepImg) face(w.sleepImg, w.dir); }

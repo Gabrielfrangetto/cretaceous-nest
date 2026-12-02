@@ -158,13 +158,6 @@ const BABY_SCALE = { dilo: 0.8, rex: 0.8, raptor: 0.8, allo: 0.8, bary: 0.8 };
 // (A new or changed animated .webp needs its sheet made: python3 scripts/sheets.py)
 // Adults without one are drawn with their baby sprite, scaled up.
 export const ADULT_SPRITES = { pachy: { m: asset('sprites/adult/pachy-m.webp') }, proto: { m: asset('sprites/adult/proto-m.webp'), f: asset('sprites/adult/proto-f.webp') }, hypsi: { m: asset('sprites/adult/hypsi-m.webp'), f: asset('sprites/adult/hypsi-f.webp') }, rex: { m: asset('sprites/adult/rex-m.webp'), f: asset('sprites/adult/rex-f.webp') }, raptor: { m: asset('sprites/adult/raptor-m.webp'), f: asset('sprites/adult/raptor-f.webp') }, dilo: { m: asset('sprites/adult/dilo-m.webp'), f: asset('sprites/adult/dilo-f.webp') }, psitta: { m: asset('sprites/adult/psitta-m.webp'), f: asset('sprites/adult/psitta-f.webp') }, coelo: { m: asset('sprites/adult/coelo-m.webp'), f: asset('sprites/adult/coelo-f.webp') }, allo: { m: asset('sprites/adult/allo-m.webp'), f: asset('sprites/adult/allo-f.webp') }, bary: { m: asset('sprites/adult/bary-m.webp'), f: asset('sprites/adult/bary-f.webp') } };
-// adults that walk with their own cycle (sprites/adult/*-walk.webp, on the same canvas as the idle):
-// step, how far a foot travels in half a cycle as a share of the sprite's height, and the cycle's
-// frames and their time, so the walker moves exactly as fast as its feet carry it; advance (when
-// measured): how far the body moves on from each frame to the next, in the sprite's pixels, as far as
-// the foot on the ground goes back in it, so that foot stays where it is on the ground
-export const ADULT_WALKS = { rex: { m: { src: asset('sprites/adult/rex-m-walk.webp'), step: 0.44, frames: 44, ms: 50, advance: Array(44).fill(9.6) } }, raptor: { f: { src: asset('sprites/adult/raptor-f-walk.webp'), step: 0.667, frames: 4, ms: 220 } }, bary: { m: { src: asset('sprites/adult/bary-m-walk.webp'), step: 0.46, frames: 41, ms: 50, advance: Array(41).fill(10.8) } }, dilo: { m: { src: asset('sprites/adult/dilo-m-walk.webp'), step: 0.9, frames: 84, ms: 50, advance: Array(84).fill(10.3) }, f: { src: asset('sprites/adult/dilo-f-walk.webp'), step: 0.38, frames: 53, ms: 50, advance: Array(53).fill(6.8) } } };
-export const adultWalk = (type, sex) => (ADULT_WALKS[type] && ADULT_WALKS[type][sex]) || null;
 // an animated picture's sheet (js/sheets.js), if it has one
 export const sheetFor = src => (src && SHEETS[src.slice(asset('').length)]) || null;
 // how tall an adult sprite is drawn: in proportion to how tall the animal stands (to the top of its
@@ -595,10 +588,7 @@ export function dressedArt(type, px, sex = 'f', equip = null, outfit = null, sta
   const tookEye = blind && scarred.length ? (scarred.find(([key]) => key.split('~')[0] === 'head') || [])[0] : null;
   // a scarred animated sprite is drawn frame by frame, its scars following the body
   const wearing = !look && Object.entries(equip || {}).some(([slot, id]) => DRAWN_SLOTS.includes(slot) && ITEM_ICONS[id] && !(FITTED[id] && FITTED[id][type] && FITTED[id][type][sex]));
-  // (a walker with its own walk draws it from its sheet too, when it has one, or keeps its picture)
-  const walk = stage === 'adult' && adultWalk(type, sex);
-  // (a walk with its steps measured is drawn from its sheet, frame by frame as the feet go: ui/nest.js)
-  const base = sheet && (scarred.length || (wearing && (!walk || sheetFor(walk.src))) || (walk && walk.advance && sheetFor(walk.src)))
+  const base = sheet && (scarred.length || wearing)
     ? sheetArt(sheet, px * st.scale * size, babyLabel(type, sex), scarred.map(([part, mark]) => [scarPlace(type, sex, part, stage, mark), mark, part, scarAnchor(type, sex, part, stage), part === tookEye ? blind : shownSide(sideOf(seed, part), scarAnchor(type, sex, part, stage)), part === tookEye]).filter(([a]) => a), src, seed)
     : babyArt(type, px * st.scale * size, sex, false, look ? asset(look.sprites[sex]) : own);
   if (base.sheet) { base.eye = ownScars(type, sex, stage).eye || null; base.feathers = noScarOf(type, sex, stage); base.metres = heightOf(type, sex, metresAt); }
