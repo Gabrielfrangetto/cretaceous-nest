@@ -27,7 +27,7 @@ const body = document.getElementById('babyBody');
 const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
 let openId = null, message = '';
 
-const PROBLEMS = { room: 'Your inventory is full. Make room to take this off.', 'not-adult': 'Only adults can wear equipment.', 'too-heavy': 'Too heavy: that would be more than it can carry.' };
+const PROBLEMS = { room: 'Your inventory is full. Make room to take this off.', 'not-adult': 'Only adults can wear equipment.', 'too-heavy': 'Too heavy: that would be more than it can carry.', 'wont-fit': 'It doesn’t fit this species: only the big ones can carry a rider.' };
 
 // a Triceratops' frill: its own health, mended a point at a time with Healing Herbs
 function frillHTML(b) {

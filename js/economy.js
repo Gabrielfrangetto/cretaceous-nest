@@ -463,6 +463,7 @@ export function equipGear(s, babyId, index) {
   const item = s.inv[index];
   if (!item || !isGear(item.id)) return { ok: false, reason: 'not-gear' };
   const slot = ITEMS[item.id].slot;
+  if (ITEMS[item.id].fits && !ITEMS[item.id].fits.includes(baby.type)) return { ok: false, reason: 'wont-fit' };
   const old = baby.equip && baby.equip[slot];
   if (carriedWeight(baby) - itemWeight(old) + itemWeight(item.id) > carryCapacity(baby)) return { ok: false, reason: 'too-heavy' };
   item.n -= 1;

@@ -109,6 +109,7 @@ Object.assign(ITEM_ICONS, {
   feather_scarf: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5.5 Q8 9 14.5 5.5 L14.5 8.8 Q8 12.3 1.5 8.8Z" fill="#d9503a"/><path d="M10 9.5 Q12.6 13.5 9.4 15.2 Q8.3 12.4 10 9.5Z" fill="#f2cf45"/></svg>',
   leather_vest: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 H6 L8 5 L10 2 H12 L14 6 L13 14 H3 L2 6Z" fill="#9c6b3f" stroke="#5e3d20"/><path d="M8 5 V14" stroke="#5e3d20"/><circle cx="9.3" cy="8" r=".7" fill="#e3c08a"/><circle cx="9.3" cy="11" r=".7" fill="#e3c08a"/></svg>',
   heavy_armor: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5 H13 L14 8 L8 15 L2 8Z" fill="#8e98a3" stroke="#4d565f"/><path d="M5 5 H11 M4.3 8 H11.7 M6 11 H10" stroke="#5f6a74"/></svg>',
+  saddle: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 9 Q3 5 6 6 Q8 7.5 10.5 5.5 L11.5 3 H13 L12.6 6.5 Q14 8 13.5 10 H2.5Z" fill="#3a3a40" stroke="#1d1d22"/><path d="M2.6 10 H13.4" stroke="#e07a2c" stroke-width="1.4"/><rect x="6.3" y="10.5" width="1.6" height="4" fill="#3a3a40"/><rect x="2.5" y="8.4" width="2.6" height="2.4" rx=".4" fill="#5a5148" stroke="#e07a2c" stroke-width=".6"/></svg>',
   swift_cape: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2 H11 L14.5 14 Q8 11 1.5 14Z" fill="#36b5a5" stroke="#1f7a6f"/><path d="M5 2 Q8 4.2 11 2" stroke="#1f7a6f" fill="none"/></svg>',
   turtle_shell: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 11.5 C1 5.5 4 2 8 2 C12 2 15 5.5 15 11.5Z" fill="#6f8f3a" stroke="#3f5a1f"/><path d="M6 4.2 H10 L11.5 7.2 L10 10.2 H6 L4.5 7.2Z" fill="#8fae55" stroke="#3f5a1f"/></svg>',
   obsidian_fang: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3 Q8 8 14 3" stroke="#6b4a2e" stroke-width="1.3" fill="none"/><path d="M8 6 L10.5 9 L8 15 L5.5 9Z" fill="#2c2733" stroke="#120f16" stroke-width=".8"/><path d="M8 7.5 L7 10.5" stroke="#8c82a8" stroke-width=".8" stroke-linecap="round"/></svg>',
@@ -587,13 +588,13 @@ export function dressedArt(type, px, sex = 'f', equip = null, outfit = null, sta
   // (one that lost an eye: its first head scar is the one across it, on that side)
   const tookEye = blind && scarred.length ? (scarred.find(([key]) => key.split('~')[0] === 'head') || [])[0] : null;
   // a scarred animated sprite is drawn frame by frame, its scars following the body
-  const wearing = !look && Object.entries(equip || {}).some(([slot, id]) => DRAWN_SLOTS.includes(slot) && ITEM_ICONS[id] && !(FITTED[id] && FITTED[id][type] && FITTED[id][type][sex]));
+  const wearing = !look && Object.entries(equip || {}).some(([slot, id]) => shows(slot, id, type) && !(FITTED[id] && FITTED[id][type] && FITTED[id][type][sex]));
   const base = sheet && (scarred.length || wearing)
     ? sheetArt(sheet, px * st.scale * size, babyLabel(type, sex), scarred.map(([part, mark]) => [scarPlace(type, sex, part, stage, mark), mark, part, scarAnchor(type, sex, part, stage), part === tookEye ? blind : shownSide(sideOf(seed, part), scarAnchor(type, sex, part, stage)), part === tookEye]).filter(([a]) => a), src, seed)
     : babyArt(type, px * st.scale * size, sex, false, look ? asset(look.sprites[sex]) : own);
   if (base.sheet) { base.eye = ownScars(type, sex, stage).eye || null; base.feathers = noScarOf(type, sex, stage); base.metres = heightOf(type, sex, metresAt); }
   // an outfit is a complete drawing, so accessories are only drawn on the baby's own sprite
-  const worn = look ? [] : Object.entries(equip || {}).filter(([slot, id]) => DRAWN_SLOTS.includes(slot) && ITEM_ICONS[id]);
+  const worn = look ? [] : Object.entries(equip || {}).filter(([slot, id]) => shows(slot, id, type));
   if (!worn.length && !scarred.length) return base;
   const box = document.createElement('span');
   box.className = 'dino-art';
@@ -615,7 +616,7 @@ export function dressedArt(type, px, sex = 'f', equip = null, outfit = null, sta
   }
   for (const [slot, id] of worn) {
     const layer = document.createElement('span');
-    layer.className = 'gear-layer' + (BEHIND.has(slot) ? ' behind' : '');
+    layer.className = 'gear-layer' + (BEHIND.has(slot) && !(ITEMS[id] && ITEMS[id].drawn) ? ' behind' : '');
     const fitted = FITTED[id] && FITTED[id][type] && FITTED[id][type][sex];
     if (fitted) {
       // drawn for this exact sprite, at its size: it simply covers the sprite
@@ -636,6 +637,14 @@ export function dressedArt(type, px, sex = 'f', equip = null, outfit = null, sta
     box.appendChild(layer);
   }
   return box;
+}
+
+// whether a piece shows on the drawing: the small accessories (DRAWN_SLOTS), and a piece drawn for its
+// species (ITEMS drawn: a saddle), only where it has its picture
+function shows(slot, id, type) {
+  if (!ITEM_ICONS[id]) return false;
+  if (ITEMS[id] && ITEMS[id].drawn) return !!gearArtFor(id, type);
+  return DRAWN_SLOTS.includes(slot);
 }
 
 function pictureOf(src) {

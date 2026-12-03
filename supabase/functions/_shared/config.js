@@ -301,6 +301,11 @@ export const ITEMS = {
                    desc: 'Very tough, very slow.', mods: [{ stat: 'res', type: 'flat', value: 30 }, { stat: 'agi', type: 'increased', value: -0.25 }] },
   swift_cape:    { name: 'Swift Cape', plural: 'swift capes', kind: 'gear', slot: 'back', stack: 1, price: 160,
                    desc: 'Catches the wind on every step.', mods: [{ stat: 'agi', type: 'increased', value: 0.15 }] },
+  // a riding saddle: only the big ones can carry a person (fits), drawn over the back (drawn: its own
+  // picture per species, GEAR_ART); the player rides the one wearing it
+  saddle:        { name: 'Riding Saddle', plural: 'riding saddles', kind: 'gear', slot: 'back', stack: 1, price: 300,
+                   desc: 'A padded expedition saddle with a grab handle and a side pouch, made for the big ones.', mods: [],
+                   fits: ['rex', 'allo', 'bary', 'dilo', 'pachy'], drawn: true },
   turtle_shell:  { name: 'Turtle Shell', plural: 'turtle shells', kind: 'gear', slot: 'back', stack: 1, price: 200,
                    desc: 'Borrowed from an ancient turtle.', mods: [{ stat: 'res', type: 'increased', value: 0.20 }, { stat: 'agi', type: 'increased', value: -0.10 }] },
   // the player's own weapons and armor (kind 'arms', a slot from PLAYER_SLOTS); color tints the drawing
@@ -351,7 +356,7 @@ export const LOAD_AGI_LOSS = 0.2;
 const WEIGHT = {
   // dinosaur equipment
   leaf_crown: 1, feather_scarf: 1, amber_charm: 1, obsidian_fang: 2, swift_cape: 2, feather_cloak: 2, spiked_collar: 3,
-  golden_crown: 4, bone_helmet: 5, leather_vest: 6, clay_plate: 12, turtle_shell: 14, heavy_armor: 20,
+  golden_crown: 4, bone_helmet: 5, leather_vest: 6, clay_plate: 12, turtle_shell: 14, heavy_armor: 20, saddle: 8,
   // the player's weapons and armor
   hide_cap: 1, sandals: 1, feather_boots: 1, wooden_club: 4, obsidian_blade: 4, hide_tunic: 4, obsidian_helm: 4,
   bone_sword: 5, wooden_shield: 5, bone_shield: 6, clay_armor: 12,

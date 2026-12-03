@@ -27,6 +27,8 @@ export const ANCHORS = {
     f: { head: { x: 0.62, y: 0.1, w: 0.3, r: 0 }, neck: { x: 0.52, y: 0.43, w: 0.28, r: 0 }, body: { x: 0.48, y: 0.63, w: 0.42, r: 0 }, back: { x: 0.35, y: 0.5, w: 0.42, r: -10 } },
   },
 };
+ANCHORS.rex.m.saddle = { x: 0.6408, y: 0.3152, w: 0.3208, r: 0 };
+ANCHORS.rex.f.saddle = { x: 0.64, y: 0.34, w: 0.32, r: 0 };
 // the Dilophosaurus: the female drawn as a hatchling in profile (an adult wears it grown until it has
 // its own), the male as an adult
 ANCHORS.dilo = {
@@ -54,6 +56,8 @@ for (const [type, sp] of Object.entries(SPECIES)) {
 export const GEAR_ART = {
   leaf_crown: 'sprites/gear/leaf_crown.png',
   bone_helmet: { theropod: 'sprites/gear/theropod/bone_helmet.png' },
+  // (drawn for each species, the same for both sexes: its place on each sprite in ANCHORS)
+  saddle: { rex: 'sprites/gear/rex/saddle.webp' },
 };
 
 // the picture of a piece for one species, by its build
@@ -62,7 +66,7 @@ export function gearArtFor(id, type) {
   if (!art) return null;
   if (typeof art === 'string') return art;
   const build = SPECIES[type] && SPECIES[type].build;
-  return art[build] || art.all || null;
+  return art[type] || art[build] || art.all || null;
 }
 
 // where a piece sits on a sprite: its own fit if it has one, otherwise its slot's
