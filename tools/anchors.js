@@ -3,8 +3,9 @@
 // stage. Click or drag anywhere on the dinosaur: the chosen one goes there.
 import { SPECIES, ORDER, ITEMS, GEAR_SLOTS, DRAWN_SLOTS, SCARS } from '../js/config.js';
 import { ANCHORS, SCAR_ANCHORS } from '../js/gear-art.js';
-import { dressedArt, adultSpriteUrl, scarAnchor, noScarOf, placeOn, drawFrame, sharpen, sheetFor, eyeTrack, SCAR_LOOKS, SPREAD } from '../js/art.js';
+import { ART_OPTIONS, dressedArt, adultSpriteUrl, scarAnchor, noScarOf, placeOn, drawFrame, sharpen, sheetFor, eyeTrack, SCAR_LOOKS, SPREAD } from '../js/art.js';
 
+ART_OPTIONS.gearInCanvas = false;
 const KEY = 'cretaceous-nest:anchors', SCAR_KEY = 'cretaceous-nest:scar-anchors';
 const TALL = 340;   // every sprite drawn this tall here, times the zoom
 let zoom = 1;

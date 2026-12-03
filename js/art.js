@@ -633,6 +633,12 @@ export function dressedArt(type, px, sex = 'f', equip = null, outfit = null, sta
       const cut = base.sheet && gearCutFor(id, type);
       if (cut) { (base.cuts = base.cuts || []).push([asset(cut), a]); base.dirty = true; }
       const art = gearArtFor(id, type);
+      // (a piece drawn for its species, on an animated drawing: painted into the drawing itself, frame by
+      // frame, so it never trails the body a frame behind as a layer over it can)
+      if (base.sheet && art && ITEMS[id] && ITEMS[id].drawn && ART_OPTIONS.gearInCanvas) {
+        (base.painted = base.painted || []).push([asset(art), a]); base.dirty = true;
+        continue;
+      }
       if (art) layer.appendChild(pictureOf(asset(art)));
       else layer.innerHTML = ITEM_ICONS[id];
     }
@@ -640,6 +646,10 @@ export function dressedArt(type, px, sex = 'f', equip = null, outfit = null, sta
   }
   return box;
 }
+
+// how equipment is drawn: gearInCanvas paints the pieces drawn for each species into an animated drawing
+// (the anchors tool turns it off, to drag them as layers)
+export const ART_OPTIONS = { gearInCanvas: true };
 
 // whether a piece shows on the drawing: the small accessories (DRAWN_SLOTS), and a piece drawn for its
 // species (ITEMS drawn: a saddle), only where it has its picture
@@ -1554,6 +1564,18 @@ export function drawFrame(cv, frame) {
     ctx.restore();
   }
   ctx.globalCompositeOperation = 'source-over';
+  // (pieces painted into the drawing: a saddle, where the skin under it is this frame)
+  for (const [src, a] of cv.painted || []) {
+    const img = imageOf(sheetImages, src, src);
+    if (!img.complete || !img.naturalWidth) { cv.dirty = true; continue; }
+    const b = placeOn(s, a, frame), w = a.w * s.w, h = w * img.naturalHeight / img.naturalWidth;
+    ctx.save();
+    ctx.translate(b.x * s.w, b.y * s.h);
+    ctx.rotate((a.r || 0) * Math.PI / 180);
+    if (a.m) ctx.scale(-1, 1);
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
   // (equipment over the drawing moves with the skin under it)
   for (const [layer, a] of cv.followers || []) {
     const b = placeOn(s, a, frame);
