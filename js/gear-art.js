@@ -23,7 +23,7 @@ export const ANCHORS = {
   },
   rex: {
     // (the male: an adult in profile, facing right)
-    m: { head: { x: 0.875, y: 0.03, w: 0.15, r: 8 }, neck: { x: 0.775, y: 0.34, w: 0.12, r: 0 }, body: { x: 0.63, y: 0.36, w: 0.3, r: 0 }, back: { x: 0.55, y: 0.2, w: 0.28, r: 0 }, saddle: { x: 0.6481, y: 0.3192, w: 0.3384, r: 0 } },
+    m: { head: { x: 0.875, y: 0.03, w: 0.15, r: 8 }, neck: { x: 0.775, y: 0.34, w: 0.12, r: 0 }, body: { x: 0.63, y: 0.36, w: 0.3, r: 0 }, back: { x: 0.55, y: 0.2, w: 0.28, r: 0 }, saddle: { x: 0.653, y: 0.316, w: 0.329, r: 0 } },
     f: { head: { x: 0.62, y: 0.1, w: 0.3, r: 0 }, neck: { x: 0.52, y: 0.43, w: 0.28, r: 0 }, body: { x: 0.48, y: 0.63, w: 0.42, r: 0 }, back: { x: 0.35, y: 0.5, w: 0.42, r: -10 }, saddle: { x: 0.6455, y: 0.3131, w: 0.3395, r: 0 } },
   },
 };
@@ -96,6 +96,14 @@ export const BEHIND = new Set(['back']);
 // On a sleeping drawing (stage 'adult-sleep'), flip: the part shows its other side there (a head turned
 // back over the shoulder), and a part not set is out of sight: no scar shows on it.
 export const SCAR_ANCHORS = {
+  "dilo": {
+    "adult": {
+      "m": {
+        "head": { "x": 0.91, "y": 0.25, "w": 0.088, "r": 0, "deep": { "x": 0.896, "y": 0.129, "w": 0.088, "r": 0 } },
+        "eye": { "x": 0.897, "y": 0.123, "r": 0.007, "h": 0.8, "a": 23 }
+      }
+    }
+  },
   "coelo": {
     "adult-sleep": {
       "m": {
