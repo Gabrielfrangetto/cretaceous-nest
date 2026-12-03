@@ -28,7 +28,7 @@ export const ANCHORS = {
   },
 };
 ANCHORS.rex.m.saddle = { x: 0.6408, y: 0.3152, w: 0.3208, r: 0 };
-ANCHORS.rex.f.saddle = { x: 0.64, y: 0.34, w: 0.32, r: 0 };
+ANCHORS.rex.f.saddle = { x: 0.6381, y: 0.309, w: 0.3219, r: 0 };
 // the Dilophosaurus: the female drawn as a hatchling in profile (an adult wears it grown until it has
 // its own), the male as an adult
 ANCHORS.dilo = {
