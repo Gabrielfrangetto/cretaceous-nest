@@ -58,6 +58,13 @@ export const GEAR_ART = {
   saddle: { rex: 'sprites/gear/rex/saddle.webp' },
 };
 
+// What of the animal a piece hides behind it, cut out of its drawing while worn (the dip of a saddle's
+// seat, where the back behind it would show): a picture of the piece's size, opaque where it cuts
+export const GEAR_CUT = {
+  saddle: { rex: 'sprites/gear/rex/saddle-cut.webp' },
+};
+export const gearCutFor = (id, type) => (GEAR_CUT[id] && GEAR_CUT[id][type]) || null;
+
 // the picture of a piece for one species, by its build
 export function gearArtFor(id, type) {
   const art = GEAR_ART[id];

@@ -1,6 +1,6 @@
 // Drawings made in code: eggs, the nest, item icons, and the baby sprites (with a pixel-art fallback).
 import { SPECIES, SEX, DRAWN_SLOTS, OUTFITS, STAGES, ITEMS, SCARS, MASS, LOOK, DEFAULT_LOOK } from './config.js';
-import { anchorFor, gearArtFor, FITTED, BEHIND, SCAR_ANCHORS } from './gear-art.js';
+import { anchorFor, gearArtFor, gearCutFor, FITTED, BEHIND, SCAR_ANCHORS } from './gear-art.js';
 import { SHEETS } from './sheets.js';
 import { SCAR_GUESS } from './scar-guess.js';
 import { scarStyle } from './journey.js';
@@ -630,6 +630,8 @@ export function dressedArt(type, px, sex = 'f', equip = null, outfit = null, sta
       layer.style.width = (a.w * 100) + '%';
       layer.style.transform = `translate(-50%, -50%) rotate(${a.r || 0}deg)${a.m ? ' scaleX(-1)' : ''}`;
       if (base.sheet) (base.followers = base.followers || []).push([layer, a]);
+      const cut = base.sheet && gearCutFor(id, type);
+      if (cut) { (base.cuts = base.cuts || []).push([asset(cut), a]); base.dirty = true; }
       const art = gearArtFor(id, type);
       if (art) layer.appendChild(pictureOf(asset(art)));
       else layer.innerHTML = ITEM_ICONS[id];
@@ -1536,6 +1538,19 @@ export function drawFrame(cv, frame) {
     ctx.translate(a.x * s.w, a.y * s.h);
     ctx.rotate((a.r || 0) * Math.PI / 180);
     ctx.drawImage(markImage(mark), -size / 2, -size / 2, size, size);
+    ctx.restore();
+  }
+  // (what a piece worn hides behind it, cut out of the drawing, moving as the piece does: GEAR_CUT)
+  for (const [src, a] of cv.cuts || []) {
+    const img = imageOf(sheetImages, src, src);
+    if (!img.complete || !img.naturalWidth) { cv.dirty = true; continue; }
+    const b = placeOn(s, a, frame), w = a.w * s.w, h = w * img.naturalHeight / img.naturalWidth;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.save();
+    ctx.translate(b.x * s.w, b.y * s.h);
+    ctx.rotate((a.r || 0) * Math.PI / 180);
+    if (a.m) ctx.scale(-1, 1);
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
     ctx.restore();
   }
   ctx.globalCompositeOperation = 'source-over';
