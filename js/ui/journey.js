@@ -358,8 +358,8 @@ function decide(v) {
     const runText = !r || chance < 0.01 ? 'It couldn\'t catch any of you.'
       : r.fights ? `It had ${chanceOf(chance)} chance of catching ${runner}, and then there would be no escaping the fight.`
       : `It had ${chanceOf(chance)} chance of catching ${runner}, who would have been ${riskOf(chance * r.death)}.`;
-    html = `<p>${esc(listNames(v.prey || []))} spotted ${article(v.name)} <strong>${esc(v.name)}</strong> charging the group and ${(v.prey || []).length > 1 ? 'scattered' : 'bolted'}. ${v.mounted ? 'You were still riding one of them.' : v.alone ? 'You were on your own.' : 'You stood with the rest.'}</p>
-      <div class="row">${btn({ fight: true }, `${v.mounted ? 'Jumped down and faced it' : 'Faced it'} <span class="hint">(${dangerOf(win)})</span>`)}${btn({ flee: true }, v.mounted ? 'Rode off' : 'Ran for it', true)}</div>
+    html = `<p>${esc(listNames(v.prey || []))} spotted ${article(v.name)} <strong>${esc(v.name)}</strong> charging the group and ${(v.prey || []).length > 1 ? 'scattered' : 'bolted'}. ${v.mounted ? (v.mount ? `You were riding ${esc(v.mount)}.` : 'You were still riding one of them.') : v.alone ? 'You were on your own.' : 'You stood with the rest.'}</p>
+      <div class="row">${btn({ fight: true }, `${v.mounted ? (v.mount ? 'Turned to face it' : 'Jumped down and faced it') : 'Faced it'} <span class="hint">(${dangerOf(win)})</span>`)}${btn({ flee: true }, v.mounted ? 'Rode off' : 'Ran for it', true)}</div>
       <p class="hint">${runText}</p>${riskHTML(v.units, death)}`;
   } else if (v.kind === 'standoff') {
     const { win, death } = teamOdds(v.units, v.foe, 120, opts);
@@ -473,7 +473,7 @@ function fightHTML(e) {
   const b = e.battle, foe = esc(b.foe.name);
   const sc = e.scatter;
   const intro = e.standoff ? `${standText(e.standoff, true)} You went for ${them(e.standoff.count)}.`
-    : sc ? `${esc(listNames(sc.prey))} spotted ${article(sc.name)} ${esc(sc.name)} charging the group and ${sc.prey.length > 1 ? 'scattered' : 'bolted'}. ${b.forced ? `You ran too, but it caught up with ${nm(b.forced)} and there was no escaping the fight.` : sc.mounted ? 'You were thrown in the scramble and stayed to fight.' : sc.alone ? 'You stayed to face it alone.' : 'You stayed to face it with the rest.'}`
+    : sc ? `${esc(listNames(sc.prey))} spotted ${article(sc.name)} ${esc(sc.name)} charging the group and ${sc.prey.length > 1 ? 'scattered' : 'bolted'}. ${b.forced ? `You ran too, but it caught up with ${nm(b.forced)} and there was no escaping the fight.` : sc.mounted ? (sc.mount ? `You turned ${esc(sc.mount)} round to fight.` : 'You were thrown in the scramble and stayed to fight.') : sc.alone ? 'You stayed to face it alone.' : 'You stayed to face it with the rest.'}`
     : `${e.night ? `In the dark, ${article(b.foe.name)}` : cap(article(b.foe.name))} <strong>${foe}</strong> came for you.`;
   const ran = (b.fled || []).map(i => b.team[i].name);
   const call = b.alerted === 'team' ? (b.log || []).find(x => x.alert) : null;

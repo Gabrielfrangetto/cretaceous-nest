@@ -1341,3 +1341,27 @@ test('scars: what a dinosaur loses in fights is counted where the foe struck, an
   assert.deepEqual(scarLevels({ scars: { head: SCARS.marked } }).head, 1);
   assert.deepEqual(scarLevels({ scars: { head: SCARS.deep, legs: 0.2 } }), { head: 2, neck: 0, body: 0, legs: 0, tail: 0 });
 });
+
+test('a riding saddle: the player rides the big one wearing it, and running from a predator is not caught on foot', async () => {
+  const { scatterOf, runOf, mountOf, isMounted } = await import('../js/world.js');
+  const { PLAYER_ID } = await import('../js/config.js');
+  const mount = { ...dino('d', 60, 'dilo'), equip: { back: 'saddle' } };
+  const s = game(dino('p', 60, 'psitta'), mount);
+  assert.equal(mountOf(s, [PLAYER_ID, 'p', 'd']), 'd');
+  assert.equal(isMounted(s, [PLAYER_ID, 'p']), false);
+  const threat = { foe: encounterUnit({ species: 'rex', loot: [] }, 2) };
+  const units = [{ kind: 'player', members: [PLAYER_ID] }, { kind: 'dino', id: 'p', members: ['p'] }, { kind: 'dino', id: 'd', members: ['d'] }];
+  const sc = scatterOf(s, units, threat);
+  assert.ok(sc && sc.mounted && sc.mount === 'd');
+  // (whoever the predator goes for, it isn't the player, riding)
+  const r = runOf(s, units, threat, sc);
+  assert.ok(!r || r.id !== PLAYER_ID);
+  // on foot (the saddle taken off), the player may be the one it goes for
+  mount.equip = {};
+  const foot = scatterOf(s, units, threat);
+  assert.ok(foot && !foot.mounted);
+  // only the big ones wear it
+  const t = game({ ...dino('c', 60, 'compy'), sex: 'f' });
+  addItem(t, 'saddle', 1);
+  assert.equal(equipGear(t, 'c', t.inv.findIndex(x => x && x.id === 'saddle')).reason, 'wont-fit');
+});

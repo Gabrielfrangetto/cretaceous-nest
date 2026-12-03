@@ -12,7 +12,7 @@ import {
   EXPEDITION, NIGHT,
 } from './config.js';
 import { CREATURES } from './config.js';
-import { addItem, removeItem, countItem, earn, stageOf, isHungry, seededRand } from './economy.js';
+import { addItem, removeItem, countItem, earn, stageOf, isHungry, seededRand, wornGear } from './economy.js';
 import { fighterOf, encounterUnit, teamFight, unitOf, whoFlees, isPrey, hitOf, afraidOf } from './combat.js';
 import { inMap, mapNeighbors, MAP_HEXES, isWater, cellAt, travelCost, travelPath, citiesOf, inWilds, wildsAt, WILDS_HEXES } from './map.js';
 import { alphaOf } from './packs.js';
@@ -137,6 +137,13 @@ export const allRunners = (s, members) => {
   const dinos = members.filter(id => id !== PLAYER_ID);
   return dinos.length > 0 && dinos.every(id => bodyOf(s, id).runner);
 };
+// the one in the team wearing a riding saddle, which the player rides (the first, if several), or null
+export const mountOf = (s, members) => members.find(id => {
+  const b = id !== PLAYER_ID && s.hatched.find(x => x.id === id);
+  return !!b && wornGear(b).back === 'saddle';
+}) || null;
+// the player goes mounted: on a saddled one, or on a Gallimimus in a team of nothing but runners
+export const isMounted = (s, members) => !!mountOf(s, members) || allRunners(s, members);
 export const teamTripMins = (s, members, key) => tripMins(key, W(s).seed) * teamSlow(s, members) * (allRunners(s, members) ? RUNNER.trip : 1);
 
 // injured dinosaurs heal with time; a Healing Herb speeds it up
@@ -376,7 +383,8 @@ export const standsGround = foe => (foe.members[0].role || 'attacker') !== 'atta
 // With the player along, a predator met makes those who run from it (prey animals, the afraid) scatter,
 // and the player decides: face it with whoever stays, or run too. null when it isn't that: no player,
 // not a predator, or nobody runs. { name, count, prey: the names of those who ran, mounted: the player
-// rides one of them (a team of Gallimimus), alone: nobody stays with the player }
+// rides one of them (a team of Gallimimus) or a saddled one (mount: its name), alone: nobody stays with
+// the player }
 export function scatterOf(s, units, threat) {
   if (standsGround(threat.foe) || !units.some(u => u.kind === 'player')) return null;
   const team = teamUnits(s, units);
@@ -385,7 +393,8 @@ export function scatterOf(s, units, threat) {
   const stay = units.flatMap((u, i) => fled.includes(i) || u.kind === 'player' ? [] : [i]);
   return {
     name: threat.foe.name, count: threat.foe.members.length, prey: fled.map(i => team[i].name),
-    mounted: allRunners(s, units.flatMap(u => u.members)), alone: !stay.length, fled,
+    mounted: isMounted(s, units.flatMap(u => u.members)), mount: (id => (id ? s.hatched.find(x => x.id === id).name : null))(mountOf(s, units.flatMap(u => u.members))),
+    alone: !stay.length, fled,
   };
 }
 // Everyone running from it: the predator goes for the slowest (the player too, unless riding), as with

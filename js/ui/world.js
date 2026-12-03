@@ -4,7 +4,7 @@ import { VEHICLES, SCOUT, FRENZY_DROPS, BIOMES, ITEMS, SEX, SPECIES, EXPEDITION_
 import { S, subscribe } from '../state.js';
 import { sexOf, stageOf, countItem } from '../economy.js';
 import {
-  ALL_HEXES, hexKey, parseKey, hexDist, inWorld, biomeAt, cellAt, neighbors, isRevealed, canReach, teamSlow, teamHaul, allRunners, hasScout, lootTable, exploreProblem, expeditionOf, isAway,
+  ALL_HEXES, hexKey, parseKey, hexDist, inWorld, biomeAt, cellAt, neighbors, isRevealed, canReach, teamSlow, teamHaul, allRunners, mountOf, hasScout, lootTable, exploreProblem, expeditionOf, isAway,
   threatAt, isLair, injuredLeft, isCritical, explorerOf, memberProblem, teamFrom, teamUnits, keepsAway, passesBy, watery, routeRisk, sailBackOff, chaseOf, huntOdds, encounterChance,
 } from '../world.js';
 import { packOf } from '../packs.js';
@@ -853,7 +853,7 @@ function sideHTML(t) {
     ${problem === 'injured' && blocker ? healHTML(byId(blocker.id), t) : ''}
     ${aheadHTML(t)}`;
   return `<h3>${esc(placeName(cellAt(S.world.seed, h)))}${seen ? '' : ' <span class="hint">· unexplored</span>'}</h3>
-    <p class="hint">${plural(d, 'hex', 'hexes')} from the nest · ${realSpanMins(legMins(S, team.flatMap(membersOf), '0,0', selected, route))} to get there${route.length ? ' by your route' : ''}, as long again to come back${teamSlow(S, team.flatMap(membersOf)) > 1 ? ` (a giant sets a slow pace, but brings home ×${teamHaul(S, team.flatMap(membersOf))} of what it finds)` : ''}${allRunners(S, team.flatMap(membersOf)) ? ' (only Gallimimus, with you riding one: twice as fast)' : ''}${first ? ' · never visited' : ''}</p>
+    <p class="hint">${plural(d, 'hex', 'hexes')} from the nest · ${realSpanMins(legMins(S, team.flatMap(membersOf), '0,0', selected, route))} to get there${route.length ? ' by your route' : ''}, as long again to come back${teamSlow(S, team.flatMap(membersOf)) > 1 ? ` (a giant sets a slow pace, but brings home ×${teamHaul(S, team.flatMap(membersOf))} of what it finds)` : ''}${allRunners(S, team.flatMap(membersOf)) ? ' (only Gallimimus, with you riding one: twice as fast)' : ''}${!allRunners(S, team.flatMap(membersOf)) && mountOf(S, team.flatMap(membersOf)) ? ` · you ride ${esc((S.hatched.find(x => x.id === mountOf(S, team.flatMap(membersOf))) || {}).name || '')}, in its saddle` : ''}${first ? ' · never visited' : ''}</p>
     ${landHTML(cellAt(S.world.seed, h))}${timeHTML(h, t)}
     ${lootHTML(selected)}
     ${threatHTML(h, units, scout)}

@@ -304,7 +304,7 @@ export const ITEMS = {
   // a riding saddle: only the big ones can carry a person (fits), drawn over the back (drawn: its own
   // picture per species, GEAR_ART); the player rides the one wearing it
   saddle:        { name: 'Riding Saddle', plural: 'riding saddles', kind: 'gear', slot: 'back', stack: 1, price: 300,
-                   desc: 'A padded expedition saddle with a grab handle and a side pouch, made for the big ones.', mods: [],
+                   desc: 'A padded expedition saddle with a grab handle and a side pouch, made for the big ones. On a trip, you ride the one wearing it: when the team runs from a predator, you ride off with it instead of running on foot.', mods: [],
                    fits: ['rex', 'allo', 'bary', 'dilo', 'pachy'], drawn: true },
   turtle_shell:  { name: 'Turtle Shell', plural: 'turtle shells', kind: 'gear', slot: 'back', stack: 1, price: 200,
                    desc: 'Borrowed from an ancient turtle.', mods: [{ stat: 'res', type: 'increased', value: 0.20 }, { stat: 'agi', type: 'increased', value: -0.10 }] },

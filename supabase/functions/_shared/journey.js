@@ -1517,7 +1517,7 @@ function run(ctx, ev, choice) {
     const sc = scatterOf(s, units, threat);
     if (!sc) { fight(ctx, ev, rand); return true; }
     if (choice === null) return ask('scatter');
-    if (!choice.flee) { fight(ctx, ev, rand, { thrown: sc.mounted, scatter: sc }); return true; }
+    if (!choice.flee) { fight(ctx, ev, rand, { thrown: sc.mounted && !sc.mount, scatter: sc }); return true; }
     const r = runOf(s, units, threat, sc, biomeAt(w.seed, h));
     const safe = !!(r && r.safe && rand() < r.safe);
     if (r && !safe && rand() < r.chance) {
@@ -1585,7 +1585,7 @@ function run(ctx, ev, choice) {
   return false;
 }
 
-const scatterView = sc => ({ name: sc.name, prey: sc.prey, mounted: sc.mounted, alone: sc.alone });
+const scatterView = sc => ({ name: sc.name, prey: sc.prey, mounted: sc.mounted, ...(sc.mount ? { mount: sc.mount } : {}), alone: sc.alone });
 
 // the carcass of what the team brought down: its loot, more the stronger it was (AGES), carried home
 // What a kill brings home: its meat by weight (the edible share of the ones brought down, kills, as much
