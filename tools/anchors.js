@@ -246,6 +246,8 @@ function render() {
   const gearBase = art.querySelector('.dino-base');
   if (gearBase) gearBase.style.height = TALL * zoom + 'px';
   if (gearBase && gearBase.sheet && zoom > 1) sharpen(gearBase);
+  // (equipment is placed on the still drawing: its first frame, held, the breathing stopped)
+  if (gearBase && gearBase.sheet) { gearBase.hold = 0; gearBase.dirty = true; }
   $('canvas').innerHTML = '';
   $('canvas').appendChild(art);
   const order = Object.keys(equip);
