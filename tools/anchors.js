@@ -12,7 +12,12 @@ const PX = 20 / 1.5;   // adults are drawn 1.5× a baby's size: 340 px tall here
 const $ = id => document.getElementById(id);
 
 let anchors = structuredClone(ANCHORS);
-try { const saved = JSON.parse(localStorage.getItem(KEY)); if (saved) anchors = saved; } catch (e) {}
+// (what was saved here before, over the code's: pieces fitted since in the code, as a new saddle, kept)
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY));
+  if (saved) for (const [type, bySex] of Object.entries(saved)) for (const [sex, s] of Object.entries(bySex || {}))
+    if (anchors[type]) anchors[type][sex] = { ...(anchors[type][sex] || {}), ...s };
+} catch (e) {}
 let scarSet = structuredClone(SCAR_ANCHORS);
 try { const saved = JSON.parse(localStorage.getItem(SCAR_KEY)); if (saved) scarSet = saved; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(anchors)); localStorage.setItem(SCAR_KEY, JSON.stringify(scarSet)); } catch (e) {} };
@@ -23,7 +28,10 @@ const baseOf = key => key.split('~')[0];
 const label = key => PARTS[baseOf(key)] + (key.includes('~') ? ' ' + key.split('~')[1] : '');
 const keysOn = pt => Object.keys(scarsOf()).filter(k => baseOf(k) === pt).sort((a, b) => (+a.split('~')[1] || 1) - (+b.split('~')[1] || 1));
 
-const gearFor = slot => Object.entries(ITEMS).filter(([, it]) => it.kind === 'gear' && it.slot === slot);
+// the pieces placed here: the small accessories of the drawn slots, and pieces drawn for each species
+// (ITEMS drawn: the saddle) in whatever slot they take
+const gearFor = slot => Object.entries(ITEMS).filter(([, it]) => it.kind === 'gear' && it.slot === slot && (DRAWN_SLOTS.includes(slot) || it.drawn));
+const PLACED_SLOTS = GEAR_SLOTS.filter(s => DRAWN_SLOTS.includes(s.id) || Object.values(ITEMS).some(it => it.kind === 'gear' && it.slot === s.id && it.drawn));
 const fill = (sel, pairs) => { sel.innerHTML = pairs.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); };
 
 // species with no adult sprite yet stay listed, marked, and show a note instead of a drawing
@@ -39,7 +47,7 @@ fillSex();
 const LOOKS = { claw: 'Claws', bigBite: 'Big bite', bite: 'Bite', horns: 'Horns', club: 'Club', stomp: 'Stomp', butt: 'Head-butt', croc: 'Crocodile', any: 'Any other' };
 fill($('look'), SCAR_LOOKS.map(k => [k, LOOKS[k] || k]));
 $('look').value = 'claw';
-fill($('slot'), GEAR_SLOTS.filter(s => DRAWN_SLOTS.includes(s.id)).map(s => [s.id, s.name]));
+fill($('slot'), PLACED_SLOTS.map(s => [s.id, s.name]));
 const fillItems = () => fill($('item'), gearFor($('slot').value).map(([id, it]) => [id, it.name]));
 fillItems();
 
@@ -243,10 +251,37 @@ function render() {
   const order = Object.keys(equip);
   active = [...art.querySelectorAll('.gear-layer')][order.indexOf(slot)];
   active.classList.add('active');
+  addSizer(active);
   const a = current();
   $('w').value = a.w; $('r').value = a.r || 0; $('m').checked = !!a.m;
   showReadout(a);
   $('out').value = output();
+}
+
+// A handle on the piece's corner: dragged, the piece grows or shrinks from its centre, keeping its
+// proportions (its size is its width; its height follows its picture)
+function addSizer(layer) {
+  const h = document.createElement('span');
+  h.className = 'sizer'; h.title = 'Drag to make it bigger or smaller';
+  layer.appendChild(h);
+  h.addEventListener('pointerdown', e => {
+    e.stopPropagation(); e.preventDefault();
+    const a = editable(), r = layer.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const d0 = Math.hypot(e.clientX - cx, e.clientY - cy) || 1, w0 = a.w;
+    const move = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      a.w = Math.round(Math.min(1.2, Math.max(0.01, w0 * Math.hypot(ev.clientX - cx, ev.clientY - cy) / d0)) * 1000) / 1000;
+      layer.style.width = (a.w * 100) + '%';
+      $('w').value = a.w; showReadout(a);
+    };
+    const up = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+      save(); render();
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+  });
 }
 
 // The skin's colour where a scar goes, picked off the drawing (the frame on screen, without its scars):
@@ -524,7 +559,7 @@ $('look').addEventListener('change', render);
 $('wound').addEventListener('change', render);
 $('mode').addEventListener('change', () => {
   if (scarring()) fill($('slot'), SCARS.parts.map(pt => [pt, PARTS[pt]]));
-  else { fill($('slot'), GEAR_SLOTS.filter(g => DRAWN_SLOTS.includes(g.id)).map(g => [g.id, g.name])); fillItems(); }
+  else { fill($('slot'), PLACED_SLOTS.map(g => [g.id, g.name])); fillItems(); }
   render();
 });
 const needScar = () => { if (editable()) return false; $('msg').textContent = 'Add this scar first.'; return true; };
