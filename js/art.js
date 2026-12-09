@@ -545,7 +545,7 @@ function artSize(type, sex, stage, look) {
   // its parents; the others at their own sizes)
   const tall = stage !== 'adult' && !look && heightOf(type, sex, stage);
   // (a grown one with no drawing of its own yet, its baby's in its place: as tall as it stands, if known)
-  return st.scale * (look ? 1 : tall ? STAGES[2].scale * tall / HEIGHT_REF / st.scale
+  return st.scale * (look && !look.skin ? 1 : tall ? STAGES[2].scale * tall / HEIGHT_REF / st.scale
     : !own ? (stage === 'adult' && (ADULT_HEIGHT[type] || {})[sex] ? adultScale(type, sex) : (BABY_SCALE[type] || 1))
     : stage === 'adult' ? adultScale(type, sex) : ((JUVENILE_SCALE[type] || {})[sex] || 1));
 }
@@ -568,7 +568,8 @@ export function sleepArt(type, px, sex, stage, outfit = null, scars = null, scar
 }
 // pose: 'sleep' for its sleeping drawing (SLEEP_SPRITES), its scars where placed on that (stage-sleep)
 export function dressedArt(type, px, sex = 'f', equip = null, outfit = null, stage = 'baby', scars = null, scarBy = null, wounds = null, sewn = null, seed = null, blind = null, pose = null) {
-  const look = outfit && OUTFITS[outfit] && OUTFITS[outfit].species === type ? OUTFITS[outfit] : null;
+  const look = outfit && OUTFITS[outfit] && OUTFITS[outfit].species === type && OUTFITS[outfit].sprites[sex] ? OUTFITS[outfit] : null;
+  const skin = look && look.skin ? outfit : null;
   const st = STAGES.find(x => x.id === stage) || STAGES[0];
   const own = pose ? ((SLEEP_SPRITES[type] || {})[stage] || {})[sex] : stage === 'adult' ? adultSpriteUrl(type, sex) : stage === 'juvenile' ? juvenileSpriteUrl(type, sex) : null;
   const size = artSize(type, sex, stage, look) / st.scale;
@@ -588,13 +589,13 @@ export function dressedArt(type, px, sex = 'f', equip = null, outfit = null, sta
   // (one that lost an eye: its first head scar is the one across it, on that side)
   const tookEye = blind && scarred.length ? (scarred.find(([key]) => key.split('~')[0] === 'head') || [])[0] : null;
   // a scarred animated sprite is drawn frame by frame, its scars following the body
-  const wearing = !look && Object.entries(equip || {}).some(([slot, id]) => shows(slot, id, type) && !(FITTED[id] && FITTED[id][type] && FITTED[id][type][sex]));
+  const wearing = (!look || skin) && Object.entries(equip || {}).some(([slot, id]) => shows(slot, id, type) && !(FITTED[id] && FITTED[id][type] && FITTED[id][type][sex]));
   const base = sheet && (scarred.length || wearing)
     ? sheetArt(sheet, px * st.scale * size, babyLabel(type, sex), scarred.map(([part, mark]) => [scarPlace(type, sex, part, stage, mark), mark, part, scarAnchor(type, sex, part, stage), part === tookEye ? blind : shownSide(sideOf(seed, part), scarAnchor(type, sex, part, stage)), part === tookEye]).filter(([a]) => a), src, seed)
     : babyArt(type, px * st.scale * size, sex, false, look ? asset(look.sprites[sex]) : own);
   if (base.sheet) { base.eye = ownScars(type, sex, stage).eye || null; base.feathers = noScarOf(type, sex, stage); base.metres = heightOf(type, sex, metresAt); }
   // an outfit is a complete drawing, so accessories are only drawn on the baby's own sprite
-  const worn = look ? [] : Object.entries(equip || {}).filter(([slot, id]) => shows(slot, id, type));
+  const worn = look && !skin ? [] : Object.entries(equip || {}).filter(([slot, id]) => shows(slot, id, type));
   if (!worn.length && !scarred.length) return base;
   const box = document.createElement('span');
   box.className = 'dino-art';
@@ -623,7 +624,7 @@ export function dressedArt(type, px, sex = 'f', equip = null, outfit = null, sta
       layer.classList.add('fitted');
       layer.appendChild(pictureOf(asset(fitted)));
     } else {
-      const a = anchorFor(type, sex, slot, id);
+      const a = anchorFor(type, sex, slot, id, skin);
       if (!a) continue;
       layer.style.left = (a.x * 100) + '%';
       layer.style.top = (a.y * 100) + '%';

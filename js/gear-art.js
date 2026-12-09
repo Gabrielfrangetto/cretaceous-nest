@@ -25,6 +25,8 @@ export const ANCHORS = {
     // (the male: an adult in profile, facing right)
     m: { head: { x: 0.875, y: 0.03, w: 0.15, r: 8 }, neck: { x: 0.775, y: 0.34, w: 0.12, r: 0 }, body: { x: 0.63, y: 0.36, w: 0.3, r: 0 }, back: { x: 0.55, y: 0.2, w: 0.28, r: 0 }, saddle: { x: 0.653, y: 0.316, w: 0.329, r: 0 } },
     f: { head: { x: 0.62, y: 0.1, w: 0.3, r: 0 }, neck: { x: 0.52, y: 0.43, w: 0.28, r: 0 }, body: { x: 0.48, y: 0.63, w: 0.42, r: 0 }, back: { x: 0.35, y: 0.5, w: 0.42, r: -10 }, saddle: { x: 0.653, y: 0.309, w: 0.32, r: 0 } },
+    // (the zombie skin, on its own canvas, a little wider: its pieces' places)
+    'm@rex_zombie': { saddle: { x: 0.6564, y: 0.316, w: 0.3258, r: 0 } },
   },
 };
 // the Dilophosaurus: the female drawn as a hatchling in profile (an adult wears it grown until it has
@@ -75,7 +77,9 @@ export function gearArtFor(id, type) {
 }
 
 // where a piece sits on a sprite: its own fit if it has one, otherwise its slot's
-export function anchorFor(type, sex, slot, id) {
+export function anchorFor(type, sex, slot, id, skin = null) {
+  const own = skin && ANCHORS[type] && ANCHORS[type][sex + '@' + skin];
+  if (own && (own[id] || own[slot])) return own[id] || own[slot];
   const set = (ANCHORS[type] && ANCHORS[type][sex]) || {};
   return set[id] || set[slot] || null;
 }

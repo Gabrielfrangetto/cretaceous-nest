@@ -377,7 +377,11 @@ export const DRAWN_SLOTS = ['head', 'neck'];
 // Players keep the outfits they own in a wardrobe; later they come from events, achievements and the
 // cosmetic shop. Example:
 //   knight_rex: { name: 'Knight', species: 'rex', sprites: { m: 'sprites/outfits/knight_rex-m.png', f: 'sprites/outfits/knight_rex-f.png' } },
-export const OUTFITS = {};
+export const OUTFITS = {
+  // a skin: the same animal redrawn (skin: true), on its own canvas, the same scale and ground; it keeps
+  // its equipment, each piece placed on it by its own anchors (gear-art.js ANCHORS[type]['m@<skin>'])
+  rex_zombie: { name: 'Zombie', species: 'rex', skin: true, sprites: { m: 'sprites/skins/rex-zombie-m.webp' } },
+};
 export const STARTER = [['leaf', 20], ['meat', 12], ['amber', 1], ['water_skin', 1]];
 
 // Feeding

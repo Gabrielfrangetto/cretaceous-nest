@@ -1,7 +1,7 @@
 // Visual editor for js/gear-art.js ANCHORS and SCAR_ANCHORS: place, size and turn each piece of
 // equipment on each adult sprite (only adults wear equipment), and each scar on each sprite of every
 // stage. Click or drag anywhere on the dinosaur: the chosen one goes there.
-import { SPECIES, ORDER, ITEMS, GEAR_SLOTS, DRAWN_SLOTS, SCARS } from '../js/config.js';
+import { SPECIES, ORDER, ITEMS, GEAR_SLOTS, DRAWN_SLOTS, SCARS, OUTFITS } from '../js/config.js';
 import { ANCHORS, SCAR_ANCHORS } from '../js/gear-art.js';
 import { ART_OPTIONS, dressedArt, adultSpriteUrl, scarAnchor, noScarOf, placeOn, drawFrame, sharpen, sheetFor, eyeTrack, SCAR_LOOKS, SPREAD } from '../js/art.js';
 
@@ -52,7 +52,22 @@ fill($('slot'), PLACED_SLOTS.map(s => [s.id, s.name]));
 const fillItems = () => fill($('item'), gearFor($('slot').value).map(([id, it]) => [id, it.name]));
 fillItems();
 
-const set = () => anchors[$('type').value][$('sex').value];
+// the skins drawn for this species and sex (OUTFITS skin), and the anchors' key: the sex, or sex@skin
+const skinsFor = (type, sex) => Object.entries(OUTFITS).filter(([, o]) => o.skin && o.species === type && o.sprites[sex]);
+const fillSkins = () => {
+  const keep = $('skin').value, list = skinsFor($('type').value, $('sex').value);
+  fill($('skin'), [['', 'None (its own drawing)'], ...list.map(([id, o]) => [id, o.name])]);
+  $('skin').value = list.some(([id]) => id === keep) ? keep : '';
+  $('skinPick').hidden = scarring() || !list.length;
+};
+const keyOf = () => $('sex').value + (!scarring() && $('skin').value ? '@' + $('skin').value : '');
+// (a skin with no places of its own yet starts from the drawing's)
+const set = () => {
+  const t = anchors[$('type').value], k = keyOf();
+  if (!t[k]) t[k] = structuredClone(t[$('sex').value] || {});
+  return t[k];
+};
+fillSkins();
 // a scar's place on this sprite: its own, once set here
 const scarsOf = () => {
   const t = $('type').value, st = $('stage').value, sx = $('sex').value;
@@ -240,10 +255,11 @@ function render() {
   if ($('all').checked) for (const id of DRAWN_SLOTS) equip[id] = gearFor(id)[0][0];
   equip[slot] = $('item').value;
   // the editor draws with its own anchors, so what you see is what you have set so far
-  const real = ANCHORS[type][sex];
-  ANCHORS[type][sex] = anchors[type][sex];
-  art = dressedArt(type, PX, sex, equip, null, 'adult');
-  ANCHORS[type][sex] = real;
+  const key = keyOf(); set();
+  const real = ANCHORS[type][key];
+  ANCHORS[type][key] = anchors[type][key];
+  art = dressedArt(type, PX, sex, equip, $('skin').value || null, 'adult');
+  if (real) ANCHORS[type][key] = real; else delete ANCHORS[type][key];
   const gearBase = art.querySelector('.dino-base');
   if (gearBase) gearBase.style.height = TALL * zoom + 'px';
   if (gearBase && gearBase.sheet && zoom > 1) sharpen(gearBase);
@@ -476,15 +492,17 @@ $('canvas').addEventListener('pointerdown', e => {
 // the same shape as js/gear-art.js: per sprite, the slot defaults, then each tuned item
 function format(all) {
   const anchor = a => `{ x: ${a.x}, y: ${a.y}, w: ${a.w}, r: ${a.r || 0}${a.m ? ', m: true' : ''} }`;
-  const keys = s => [...GEAR_SLOTS.map(g => g.id), ...Object.keys(ITEMS).filter(id => s[id])];
-  return '{\n' + ORDER.map(type => `  ${type}: {\n` + ['m', 'f'].map(sex => {
+  const keys = s => [...GEAR_SLOTS.map(g => g.id).filter(k => s[k]), ...Object.keys(ITEMS).filter(id => s[id])];
+  return '{\n' + ORDER.map(type => `  ${type}: {\n` + ['m', 'f', ...Object.keys(all[type]).filter(k => k.includes('@'))].map(sex => {
     const s = all[type][sex];
-    return `    ${sex}: {\n` + keys(s).map(k => `      ${k}: ${anchor(s[k])},\n`).join('') + '    },\n';
+    return `    ${sex.includes('@') ? `'${sex}'` : sex}: {\n` + keys(s).map(k => `      ${k}: ${anchor(s[k])},\n`).join('') + '    },\n';
   }).join('') + '  },\n').join('') + '}';
 }
 
-for (const id of ['sex', 'item', 'all']) $(id).addEventListener('change', render);
-$('type').addEventListener('change', () => { fillSex(); render(); });
+for (const id of ['item', 'all']) $(id).addEventListener('change', render);
+$('sex').addEventListener('change', () => { fillSkins(); render(); });
+$('type').addEventListener('change', () => { fillSex(); fillSkins(); render(); });
+$('skin').addEventListener('change', render);
 $('slot').addEventListener('change', () => { if (!scarring()) fillItems(); render(); });
 $('stage').addEventListener('change', render);
 // a scar added where it would go by the equipment's places, to be moved from there
@@ -563,6 +581,7 @@ $('wound').addEventListener('change', render);
 $('mode').addEventListener('change', () => {
   if (scarring()) fill($('slot'), SCARS.parts.map(pt => [pt, PARTS[pt]]));
   else { fill($('slot'), PLACED_SLOTS.map(g => [g.id, g.name])); fillItems(); }
+  fillSkins();
   render();
 });
 const needScar = () => { if (editable()) return false; $('msg').textContent = 'Add this scar first.'; return true; };
@@ -588,7 +607,7 @@ $('resetItem').addEventListener('click', () => {
 $('reset').addEventListener('click', () => {
   const type = $('type').value, sex = $('sex').value;
   if (scarring()) { const st = $('stage').value; if (scarSet[type] && scarSet[type][st]) scarSet[type][st][sex] = structuredClone(((SCAR_ANCHORS[type] || {})[st] || {})[sex] || {}); save(); render(); $('msg').textContent = 'These scars are back to js/gear-art.js.'; return; }
-  anchors[type][sex] = structuredClone(ANCHORS[type][sex]);
+  anchors[type][keyOf()] = structuredClone(ANCHORS[type][keyOf()] || ANCHORS[type][sex]);
   save(); render();
   $('msg').textContent = 'This sprite is back to the anchors in js/gear-art.js.';
 });
